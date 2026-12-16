@@ -2922,7 +2922,12 @@
       var mk = function (label, fn) {
         var b = document.createElement('button');
         b.className = 'pv-btn'; b.type = 'button'; b.textContent = label;
-        b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+        /* the panel is re-rendered on a timer, which can replace the button
+           between mousedown and click and swallow the click: act on pointerdown */
+        var fired = false;
+        var go = function (e) { e.preventDefault(); e.stopPropagation(); if (fired) { return; } fired = true; fn(); };
+        b.addEventListener('pointerdown', go);
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (fired) { return; } fired = true; fn(); });
         act.appendChild(b);
       };
       if (ha.summon && ha.summon.length) {
