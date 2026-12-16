@@ -529,7 +529,11 @@
   /* data-land is the landscape layout being on screen: a duel AND a viewport
      that is actually wider than it is tall. In portrait the duel is portrait. */
   function syncLand() {
-    var land = duelWanted && window.innerWidth > window.innerHeight;
+    /* web build: a real laptop/desktop viewport gets the wide duel layout. Phones
+       keep the portrait board he approved; the wide layer only takes over from
+       900px of width, in landscape. */
+    var wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
+    var land = wide;
     document.documentElement.setAttribute('data-land', land ? 'on' : 'off');
   }
   /* which thumb holds the phone: the whole landscape table mirrors with it */

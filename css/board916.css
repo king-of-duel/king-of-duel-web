@@ -3206,3 +3206,28 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
   object-position: 50% 18% !important;
   border-radius: calc(10 * var(--u)) !important;
 }
+
+/* ===================== web build: laptop (wide) sizing =====================
+   The landscape layer was tuned for a rotated phone, where 23dvh is ~100px and
+   the hand cards stay small. On a laptop that clamp capped them at 104px, too
+   small to read a card. This sheet loads last, so the override wins. */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game { --handstrip: clamp(130px, 24dvh, 240px); }
+  html[data-land="on"] #screen-game #board-img { background: #0a0705; }
+}
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #hand-p1 {
+    top: auto !important; bottom: 0 !important; height: var(--handstrip) !important;
+    padding-bottom: 10px !important;
+  }
+}
+@media (orientation: landscape) {
+  /* the painting is letterboxed inside the band; make the band read as the
+     table's own shadow instead of black bars */
+  html[data-land="on"] #screen-game {
+    background:
+      radial-gradient(90% 45% at 50% 0%, rgba(255,178,80,.10), transparent 70%),
+      radial-gradient(80% 50% at 50% 100%, rgba(255,140,40,.06), transparent 72%),
+      linear-gradient(180deg, #171009 0%, #100a06 42%, #0a0705 100%) !important;
+  }
+}
