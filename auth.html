@@ -70,6 +70,8 @@
 
   var q = qs(), f = frag();
   if (q.debug === '1') { try { sessionStorage.setItem('kod_debug', '1'); } catch (e) {} }
+  if (f.app === '1') { try { sessionStorage.setItem('kod_app', '1'); } catch (e) {} }
+  if (f.secret) { try { sessionStorage.setItem('kod_secret', f.secret); } catch (e) {} }
   var debug = q.debug === '1' || sessionStorage.getItem('kod_debug') === '1';
 
   /* step 1: no code yet — start the flow */
@@ -104,16 +106,30 @@
   var verifier2 = sessionStorage.getItem('kod_verifier');
   if (!verifier2) { fail('الجلسة انتهت. اقفل الصفحة وابدأ تسجيل الدخول من التطبيق تاني.'); return; }
 
+  /* the app mode hands the code back: the client secret stays inside the APK,
+     never on this public page */
+  if (sessionStorage.getItem('kod_app') === '1') {
+    var back = SCHEME + '#code=' + encodeURIComponent(q.code) +
+      '&verifier=' + encodeURIComponent(verifier2) +
+      '&state=' + encodeURIComponent(q.state || '');
+    sessionStorage.removeItem('kod_app');
+    msg.textContent = 'تم تسجيل الدخول، جاري الرجوع إلى اللعبة…';
+    setTimeout(function () { location.replace(back); }, 200);
+    return;
+  }
+  var pageSecret = sessionStorage.getItem('kod_secret') || '';
+  var body = {
+    client_id: CLIENT_ID,
+    code: q.code,
+    code_verifier: verifier2,
+    grant_type: 'authorization_code',
+    redirect_uri: REDIRECT
+  };
+  if (pageSecret) { body.client_secret = pageSecret; }
   fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: CLIENT_ID,
-      code: q.code,
-      code_verifier: verifier2,
-      grant_type: 'authorization_code',
-      redirect_uri: REDIRECT
-    })
+    body: new URLSearchParams(body)
   }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
       if (!res.ok || !res.j.access_token) {
