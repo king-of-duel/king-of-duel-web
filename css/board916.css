@@ -3222,12 +3222,34 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
   }
 }
 @media (orientation: landscape) {
-  /* the painting is letterboxed inside the band; make the band read as the
-     table's own shadow instead of black bars */
-  html[data-land="on"] #screen-game {
-    background:
-      radial-gradient(90% 45% at 50% 0%, rgba(255,178,80,.10), transparent 70%),
-      radial-gradient(80% 50% at 50% 100%, rgba(255,140,40,.06), transparent 72%),
-      linear-gradient(180deg, #171009 0%, #100a06 42%, #0a0705 100%) !important;
+  /* (letterbox styling moved to #board-img so the wrap keeps its painting) */
+}
+
+@media (orientation: landscape) {
+  /* --- laptop label fixes: the labels were laid out for a rotated phone and
+     land on the art instead of their painted plaques --- */
+  html[data-land="on"] #screen-game .lb-chip {
+    background: rgba(8, 6, 12, .72) !important;
+    border: 1px solid rgba(226, 186, 108, .35) !important;
+    border-radius: 9px !important;
+    padding: 2px 8px !important;
+    color: #f0dca8 !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,.55) !important;
   }
+  html[data-land="on"] #screen-game .lb-name,
+  html[data-land="on"] #screen-game .lb-id {
+    text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.7) !important;
+    font-weight: 700 !important;
+  }
+  html[data-land="on"] #screen-game .gy-cap {
+    bottom: 34px !important;
+    background: rgba(8, 6, 12, .66) !important;
+    border-radius: 8px !important;
+    padding: 2px 6px !important;
+    font-size: 11px !important;
+    color: #e8d6a6 !important;
+  }
+  /* letterbox colour: handled on #board-img below, never on the wrap that owns the painting */
+  /* a touch more room for the hand on a laptop */
+  html[data-land="on"] #screen-game { --handstrip: clamp(150px, 26dvh, 262px); }
 }
