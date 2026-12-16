@@ -3305,3 +3305,15 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
     width: 100% !important; height: 100% !important; object-fit: cover !important;
   }
 }
+@media (orientation: landscape) {
+  /* no letterbox and no side crop: give the painting exactly its own 16:9 band
+     (100vw x 56.25vw) and let the hand strip overlap its empty lower area */
+  html[data-land="on"] #screen-game #board-wrap {
+    inset: 0 0 auto 0 !important;
+    height: 56.25vw !important;
+  }
+  html[data-land="on"] #screen-game #board-img {
+    top: 0 !important; left: 0 !important;
+    width: 100% !important; height: 100% !important; object-fit: fill !important;
+  }
+}
