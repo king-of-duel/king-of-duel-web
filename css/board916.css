@@ -3363,3 +3363,23 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
     border: 1px solid rgba(226, 186, 108, .45) !important;
   }
 }
+
+/* portrait: a card on the field fills its cell (the slot geometry now follows
+   the painted row, so the card can grow to the slot's height and keep 2:3) */
+html[data-p916="on"] #screen-game .slot > .card,
+html[data-p916="on"] #screen-game .slot .card {
+  height: 100% !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  display: block !important;
+}
+html[data-p916="on"] #screen-game .zones > .slot > .card,
+html[data-p916="on"] #screen-game .zones > .slot > .card.minion,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones > .slot > .card {
+  height: 100% !important;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+  margin: 0 auto !important;
+}
