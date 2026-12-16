@@ -3317,3 +3317,12 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
     width: 100% !important; height: 100% !important; object-fit: fill !important;
   }
 }
+@media (orientation: landscape) {
+  /* the card peek was placed for the portrait column and landed on the left pile */
+  html[data-land="on"] #screen-game #peek,
+  html[data-land="on"] #screen-game #peek.on {
+    left: 50% !important; right: auto !important;
+    top: auto !important; bottom: calc(var(--handstrip) + 10px) !important;
+    transform: translateX(-50%) !important;
+  }
+}
