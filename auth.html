@@ -69,7 +69,8 @@
   }
 
   var q = qs(), f = frag();
-  var debug = q.debug === '1';
+  if (q.debug === '1') { try { sessionStorage.setItem('kod_debug', '1'); } catch (e) {} }
+  var debug = q.debug === '1' || sessionStorage.getItem('kod_debug') === '1';
 
   /* step 1: no code yet — start the flow */
   if (!q.code) {
