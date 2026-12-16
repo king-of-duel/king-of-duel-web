@@ -4255,12 +4255,10 @@
     renderMenuProgress();
     FX.musicStart(arena);
 
-    /* the first run gets the rules once, and never again */
+    /* web build: the rules panel never opens by itself - it is a button only */
     if (!progress.seen) {
       progress.seen = true;
       saveProgress();
-      var aboutPanel = document.getElementById('about-panel');
-      if (aboutPanel) { aboutPanel.classList.add('on'); }
     }
 
 
