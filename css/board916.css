@@ -3326,3 +3326,17 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
     transform: translateX(-50%) !important;
   }
 }
+@media (orientation: landscape) {
+  /* the selected-card panel was left full-width in the landscape layer, so it
+     covered the whole board and swallowed every tap on the field: a card could
+     be selected but never placed. Keep it inside the hand strip. */
+  html[data-land="on"] #screen-game #hand-preview {
+    left: 0 !important; right: 0 !important;
+    top: auto !important; bottom: 0 !important;
+    width: auto !important; height: var(--handstrip) !important;
+    z-index: 40 !important;
+    background: rgba(10, 7, 5, .96) !important;
+    display: none;
+  }
+  html[data-land="on"] #screen-game #hand-preview.on { display: flex !important; }
+}
