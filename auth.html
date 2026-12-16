@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King of Duel — تسجيل الدخول</title>
+<style>
+  html,body{margin:0;height:100%;background:#120a1f;color:#f3e6c9;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .wrap{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+  .box{max-width:420px;text-align:center;line-height:1.7}
+  h1{font-size:20px;margin:0 0 8px;color:#ffd98a}
+  p{font-size:15px;margin:8px 0;opacity:.9}
+  .err{color:#ff9b9b}
+  code{font-size:12px;word-break:break-all;opacity:.75}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="box">
+  <h1>King of Duel</h1>
+  <p id="msg">جاري تسجيل الدخول بحساب جوجل…</p>
+  <p id="detail"></p>
+</div></div>
+<script>
+(function () {
+  var CLIENT_ID = '519268751884-tbt326lh0tgklif9355218q4bjpph75f.apps.googleusercontent.com';
+  var REDIRECT = 'https://king-of-duel.github.io/king-of-duel-web/auth.html';
+  var SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
+  var SCHEME = 'com.sijal.cardduel://auth';
+  var msg = document.getElementById('msg');
+  var detail = document.getElementById('detail');
+
+  function b64url(bytes) {
+    var s = btoa(String.fromCharCode.apply(null, new Uint8Array(bytes)));
+    return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function randomString(n) {
+    var a = new Uint8Array(n);
+    crypto.getRandomValues(a);
+    return b64url(a);
+  }
+  async function challengeFor(verifier) {
+    var data = new TextEncoder().encode(verifier);
+    var digest = await crypto.subtle.digest('SHA-256', data);
+    return b64url(digest);
+  }
+  function qs() {
+    var out = {};
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) { return; }
+      var i = kv.indexOf('=');
+      out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+    });
+    return out;
+  }
+  function frag() {
+    var out = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+      if (!kv) { return; }
+      var i = kv.indexOf('=');
+      out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+    });
+    return out;
+  }
+  function fail(text, extra) {
+    msg.textContent = text;
+    msg.className = 'err';
+    if (extra) { detail.innerHTML = '<code>' + extra + '</code>'; }
+  }
+
+  var q = qs(), f = frag();
+  var debug = q.debug === '1';
+
+  /* step 1: no code yet — start the flow */
+  if (!q.code) {
+    var verifier = f.verifier || sessionStorage.getItem('kod_verifier') || randomString(48);
+    var state = f.state || sessionStorage.getItem('kod_state') || randomString(16);
+    sessionStorage.setItem('kod_verifier', verifier);
+    sessionStorage.setItem('kod_state', state);
+    challengeFor(verifier).then(function (challenge) {
+      var url = 'https://accounts.google.com/o/oauth2/v2/auth' +
+        '?client_id=' + encodeURIComponent(CLIENT_ID) +
+        '&redirect_uri=' + encodeURIComponent(REDIRECT) +
+        '&response_type=code' +
+        '&scope=' + encodeURIComponent(SCOPES) +
+        '&code_challenge=' + challenge +
+        '&code_challenge_method=S256' +
+        '&state=' + encodeURIComponent(state) +
+        '&prompt=select_account';
+      if (debug) { url += '&debug=1'; }
+      location.replace(url);
+    }).catch(function (e) { fail('تعذّر بدء تسجيل الدخول', String(e)); });
+    return;
+  }
+
+  /* step 2: back from Google with a code */
+  if (q.error) { fail('جوجل رجّع خطأ: ' + q.error, q.error_description || ''); return; }
+  var savedState = sessionStorage.getItem('kod_state');
+  if (savedState && q.state && q.state !== savedState) {
+    fail('الطلب مش مطابق (state). اقفل الصفحة وجرّب تاني.');
+    return;
+  }
+  var verifier2 = sessionStorage.getItem('kod_verifier');
+  if (!verifier2) { fail('الجلسة انتهت. اقفل الصفحة وابدأ تسجيل الدخول من التطبيق تاني.'); return; }
+
+  fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: CLIENT_ID,
+      code: q.code,
+      code_verifier: verifier2,
+      grant_type: 'authorization_code',
+      redirect_uri: REDIRECT
+    })
+  }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (res) {
+      if (!res.ok || !res.j.access_token) {
+        fail('فشل تبادل الكود مع جوجل', JSON.stringify(res.j).slice(0, 400));
+        return;
+      }
+      var payload = {
+        access_token: res.j.access_token,
+        id_token: res.j.id_token || '',
+        expires_in: res.j.expires_in || 3600,
+        scope: res.j.scope || ''
+      };
+      sessionStorage.removeItem('kod_verifier');
+      sessionStorage.removeItem('kod_state');
+      if (debug) {
+        msg.textContent = 'تم تسجيل الدخول (وضع الاختبار)';
+        detail.innerHTML = '<code>' + JSON.stringify(payload).slice(0, 1200) + '</code>';
+        return;
+      }
+      var target = SCHEME + '#' + Object.keys(payload).map(function (k) {
+        return k + '=' + encodeURIComponent(payload[k]);
+      }).join('&');
+      msg.textContent = 'تم تسجيل الدخول، جاري الرجوع إلى اللعبة…';
+      setTimeout(function () { location.replace(target); }, 300);
+    })
+    .catch(function (e) { fail('تعذّر الاتصال بجوجل', String(e)); });
+})();
+</script>
+</body>
+</html>
