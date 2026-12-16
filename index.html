@@ -485,36 +485,6 @@
   <script src="js/facefit.js"></script>
   <script src="js/foe-face-extra.js"></script>
 
-<style id="fit-web">
-  /* web build: fit the duel screen inside the real visible viewport (mobile browser chrome) */
-  html, body { height: 100%; }
-  body { min-height: 100dvh; }
-  #screen-game { max-height: 100dvh; overflow: hidden; }
-</style>
-<script>
-(function () {
-  var lastK = 1;
-  function fit() {
-    var el = document.getElementById('screen-game');
-    if (!el) return;
-    var active = el.classList.contains('active') || el.offsetParent !== null;
-    if (!active) return;
-    var vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || window.innerHeight;
-    el.style.zoom = '';
-    var natural = el.scrollHeight || el.getBoundingClientRect().height;
-    var k = natural > vh + 1 ? Math.max(0.55, (vh - 2) / natural) : 1;
-    if (Math.abs(k - lastK) > 0.005) { el.style.zoom = k; lastK = k; }
-  }
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', fit);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', fit);
-    window.visualViewport.addEventListener('scroll', fit);
-  }
-  document.addEventListener('click', function () { setTimeout(fit, 120); }, true);
-  setInterval(fit, 1200);
-  setTimeout(fit, 400);
-})();
-</script>
+
 </body>
 </html>
