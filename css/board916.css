@@ -3236,11 +3236,20 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
     color: #f0dca8 !important;
     box-shadow: 0 2px 6px rgba(0,0,0,.55) !important;
   }
+  /* only a shadow: forcing a weight changed which face the name was drawn with */
   html[data-land="on"] #screen-game .lb-name,
   html[data-land="on"] #screen-game .lb-id {
     text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.7) !important;
-    font-weight: 700 !important;
   }
+  /* his rules target .grave-zone .gy-cap, so match that specificity */
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    bottom: 46px !important;
+    background: rgba(8, 6, 12, .66) !important;
+    border-radius: 8px !important;
+    padding: 2px 6px !important;
+  }
+  /* letterbox: a colour under the painting, no background-image touched */
+  html[data-land="on"] #screen-game { background-color: #140d07 !important; }
   html[data-land="on"] #screen-game .gy-cap {
     bottom: 34px !important;
     background: rgba(8, 6, 12, .66) !important;
