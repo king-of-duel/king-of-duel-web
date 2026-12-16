@@ -2805,6 +2805,23 @@
      instead of printing on top of each other. */
   var liveFloats = [];
   function boardBox() {
+    /* in the wide (laptop) layout the visible field is the four zone rows, not
+       the portrait #field box, so the clamp has to follow the rows that are on
+       screen or every number is pushed to the portrait coordinates */
+    if (document.documentElement.getAttribute('data-land') === 'on') {
+      var ids = ['st-p2', 'mon-p2', 'mon-p1', 'st-p1'];
+      var l = 1e9, t = 1e9, r = -1e9, b = -1e9, any = false;
+      for (var i = 0; i < ids.length; i++) {
+        var e = document.getElementById(ids[i]);
+        if (!e) { continue; }
+        var q = e.getBoundingClientRect();
+        if (q.width < 5 || q.height < 5) { continue; }
+        any = true;
+        l = Math.min(l, q.left); t = Math.min(t, q.top);
+        r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+      }
+      if (any) { return { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t }; }
+    }
     var f = document.getElementById('field');
     return f ? f.getBoundingClientRect() : null;
   }
@@ -2940,6 +2957,38 @@
       if (ha.activate && ha.activate.length) {
         var plain = ha.activate.filter(function (x) { return !x.target; })[0];
         if (plain) { mk('تفعيل', function () { commit(plain); }); }
+      }
+    }
+    /* a monster (or a face-down spell) already on the field: the panel offers
+       its legal field actions - flip / change position, and activating a set
+       card - so a position can be changed on a later turn, never the turn it
+       was summoned (the engine already refuses that) */
+    if (selected && selected.kind === 'monster' && state && state.active === 'p1' && !state.winner && !state.pending && !busy) {
+      var posActs = legalCache.filter(function (a) { return a.type === 'changePos' && a.uid === selected.uid; });
+      var fActs = legalCache.filter(function (a) { return a.type === 'activate' && a.uid === selected.uid; });
+      var loc = Engine.findInst(state, selected.uid);
+      var down = !!(loc && loc.inst && loc.inst.faceDown);
+      var addBtn = function (label, action) {
+        var b = document.createElement('button');
+        b.className = 'pv-btn'; b.type = 'button'; b.textContent = label;
+        var done = false;
+        var go = function (e) { e.preventDefault(); e.stopPropagation(); if (done) { return; } done = true; commit(action); };
+        b.addEventListener('pointerdown', go);
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (done) { return; } done = true; commit(action); });
+        act.appendChild(b);
+      };
+      if (fActs.length && !fActs.some(function (a) { return !!a.target; })) {
+        addBtn(LANG === 'en' ? 'Activate' : 'فعّلها', fActs[0]);
+      }
+      if (posActs.length) {
+        if (down) {
+          var fa = posActs.filter(function (a) { return a.to === 'atk'; })[0];
+          var fd = posActs.filter(function (a) { return a.to === 'def'; })[0];
+          if (fa) { addBtn(LANG === 'en' ? 'Flip up in attack' : 'اقلب هجوم', fa); }
+          if (fd) { addBtn(LANG === 'en' ? 'Flip up in defence' : 'اقلب دفاع', fd); }
+        } else {
+          addBtn(LANG === 'en' ? 'Change position' : 'غيّر الوضع', posActs[0]);
+        }
       }
     }
     box.classList.add('on');
