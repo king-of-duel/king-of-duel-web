@@ -39,9 +39,15 @@
     /* the whole board is scaled to the phone's width, never cropped: his
        painting is 2:3 and the phone is taller, so the stage fits the width and
        is centred vertically, with the hand band and the bottom bar inside it */
-    var u = vw / STAGE_W;
+    /* web build: the visible viewport can be shorter than the stage (mobile
+       browser chrome), and the hand band + HUD + phase buttons live below the
+       stage's own 1620px: the content really ends at 1977 design pixels. Cap the
+       unit so that whole stack fits the visible height, and never centre the
+       stage so low that the stack falls under the fold. */
+    var STAGE_CONTENT_H = 1977;
+    var u = Math.min(vw / STAGE_W, vh / STAGE_CONTENT_H);
     var ox = Math.round((vw - STAGE_W * u) / 2);
-    var oy = Math.round((vh - STAGE_H * u) / 2);
+    var oy = Math.min(Math.round((vh - STAGE_H * u) / 2), Math.round(vh - STAGE_CONTENT_H * u));
     var hudTop = oy + (1390 * STAGE_W / 1024) * u; /* matches the lower HUD's measured y=1390 in the 1024x1536 reference */
     var handH = (122 * STAGE_W / 1024) * u; /* the hand strip is 122 source pixels high */
     layoutHand();
