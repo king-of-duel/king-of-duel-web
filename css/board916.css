@@ -3298,3 +3298,10 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
     font-variant-numeric: tabular-nums !important;
   }
 }
+@media (orientation: landscape) {
+  /* cover: the painting fills the whole band, no letterbox (crops 80px per side
+     at 1440x900 because the art is 16:9 and the band is 16:10) */
+  html[data-land="on"] #screen-game #board-img {
+    width: 100% !important; height: 100% !important; object-fit: cover !important;
+  }
+}

@@ -533,7 +533,7 @@
        keep the portrait board he approved; the wide layer only takes over from
        900px of width, in landscape. */
     var wide = window.innerWidth >= 900 && window.innerWidth > window.innerHeight;
-    var land = wide;
+    var land = duelWanted && wide;
     document.documentElement.setAttribute('data-land', land ? 'on' : 'off');
   }
   /* which thumb holds the phone: the whole landscape table mirrors with it */
@@ -552,7 +552,7 @@
     }
   }
   function duelOrientation(on) {
-    var land = !!(on && LANDSCAPE_READY);
+    var land = !!on; /* web build: the wide duel layout is live on laptops */
     try {
       if (window.DuelHost && window.DuelHost.orientation) {
         window.DuelHost.orientation(land ? 'landscape' : 'portrait');
