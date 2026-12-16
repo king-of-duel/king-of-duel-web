@@ -1,0 +1,156 @@
+/* King of Duel — the avatar picker and the player's own portrait.
+   Uses the game's existing palette variables; nothing here touches the board. */
+
+#screen-avatar { }
+
+.av-wrap {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 8px 12px 12px;
+}
+
+.av-stage {
+  flex: 0 0 auto;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+
+.av-frame {
+  position: relative;
+  width: clamp(140px, 46vw, 190px);
+  height: clamp(168px, 56vw, 230px);
+  border-radius: 20px; overflow: hidden;
+  background:
+    radial-gradient(120% 85% at 50% 8%, rgba(58, 92, 160, .55) 0%, rgba(13, 20, 36, .95) 58%, #070b14 100%);
+  border: 1px solid rgba(227, 193, 105, .42);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55), inset 0 0 46px rgba(80, 120, 200, .18);
+}
+.av-frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 60% at 50% 100%, rgba(0, 0, 0, .55), transparent 70%);
+}
+
+.av-status {
+  font: 700 11px/1.5 "Noto Kufi Arabic", system-ui;
+  color: rgba(170, 188, 214, .9);
+  padding: 3px 0 2px; margin: 0;
+  transition: color .15s ease;
+}
+.av-status.on { color: #9ff0b8; }
+/* short phones: trim the preview so the roster keeps its room */
+@media (max-height: 720px) {
+  .av-frame { width: clamp(116px, 36vw, 150px); height: clamp(140px, 44vw, 180px); }
+  .av-wrap { gap: 6px; padding: 6px 12px 8px; }
+}
+
+/* the menu button carries the current face once a character is saved */
+#btn-avatar { display: flex; align-items: center; justify-content: center; gap: 9px; }
+#av-btn-face {
+  width: 26px; height: 26px; border-radius: 8px; overflow: hidden; display: none;
+  box-shadow: 0 0 0 1px rgba(227, 193, 105, .55), 0 2px 6px rgba(0, 0, 0, .5);
+}
+#av-btn-face.on { display: block; }
+
+/* --------------------------- the duel portrait --------------------------- */
+.lb-face .av-portrait { width: 100%; height: 100%; display: block; }
+.av-portrait { transition: transform .18s ease, filter .18s ease; }
+.av-portrait.pose-attack { transform: translateY(-3px) scale(1.07); filter: brightness(1.12); }
+.av-portrait.pose-hurt { transform: scale(.96) rotate(-2.5deg); filter: brightness(.82) saturate(1.25); }
+.av-portrait.pose-win { transform: translateY(-2px) scale(1.05); filter: brightness(1.14) saturate(1.05); }
+.av-portrait.pose-lose { transform: scale(.94) rotate(1.5deg); filter: grayscale(.45) brightness(.78); }
+
+/* ---------- avatar picker (prototype): 20 ready-made slots ---------- */
+#screen-avatar .av-frame { width: clamp(120px, 34vw, 156px); height: clamp(146px, 42vw, 190px); }
+.av-name {
+  margin-top: 8px; font-size: 14px; font-weight: 800; color: #ffe6ad; text-align: center;
+}
+.av-pick {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: max-content;
+  gap: 6px; padding: 4px 2px 10px; align-content: start;
+}
+.av-cell {
+  position: relative; display: flex; flex-direction: column; align-items: stretch;
+  appearance: none; font: inherit; cursor: pointer; border-radius: 12px;
+  background: rgba(12, 18, 30, .92); border: 1px solid rgba(227, 193, 105, .16);
+  padding: 6px 6px 8px; color: #cbd8ea; overflow: hidden;
+}
+.av-cell.filled.on { border-color: #e3c169; box-shadow: 0 0 0 2px rgba(227, 193, 105, .28) inset; }
+.av-cell-face img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.av-cell-face { display: block; flex: 0 0 auto; width: 100%; aspect-ratio: 1 / 1; border-radius: 9px; overflow: hidden; background: #0b1220; }
+.av-cell-name {
+  margin-top: 6px; font-size: 11px; font-weight: 800; color: #e7eefb;
+  flex: 0 0 auto; height: 15px; line-height: 15px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.av-cell-tag { display: none; }
+.av-cell-tag.hold { display: block; visibility: hidden; }
+.av-cell.on .av-cell-tag {
+  display: block; margin-top: 2px; flex: 0 0 auto; height: 13px; line-height: 13px;
+  font-size: 10px; font-weight: 800; color: #e3c169;
+}
+.av-cell-tag { flex: 0 0 auto; height: 13px; line-height: 13px; }
+.av-cell.empty {
+  cursor: default;
+  border-style: dashed; border-color: rgba(147, 166, 194, .26);
+  background: rgba(9, 14, 24, .5);
+}
+.av-cell-face.ghost {
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .015);
+  border: 1px dashed rgba(147, 166, 194, .22);
+}
+.av-cell.empty .av-cell-name { color: #7d8ea8; }
+.av-cell-num { font-size: 22px; font-weight: 800; color: #5d6d86; }
+.av-cell.bump { animation: avBump .24s ease; }
+@keyframes avBump { 0%,100% { transform: none; } 50% { transform: translateY(-2px); } }
+@media (max-width: 380px) {
+  .av-pick { gap: 6px; }
+  .av-cell { min-height: 88px; padding: 5px 5px 7px; }
+  .av-cell-name { font-size: 10px; }
+}
+.av-gender { flex: 0 0 auto; display: flex; gap: 6px; padding: 2px 0 8px; }
+.av-gbtn {
+  flex: 1 1 0; appearance: none; font: inherit; font-size: 12.5px; font-weight: 800;
+  padding: 8px 10px; border-radius: 999px; cursor: pointer;
+  background: rgba(15, 23, 38, .92); border: 1px solid rgba(227, 193, 105, .18); color: #93a6c2;
+}
+.av-gbtn.on { background: linear-gradient(180deg, #ffe6ad, #cf8f22); color: #1d1608; border-color: transparent; }
+.av-cell.is-default { border-color: rgba(227, 193, 105, .45); }
+.av-cell.is-default.on { border-color: #e3c169; }
+
+/* ---------- picker: painted original as the default, outside the 20 slots ---------- */
+#screen-avatar .av-frame { width: clamp(104px, 30vw, 132px); height: clamp(132px, 38vw, 168px); }
+.av-preview-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; border-radius: 14px; }
+.av-origin {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 9px; width: 100%;
+  appearance: none; font: inherit; cursor: pointer; text-align: start;
+  padding: 7px 10px; border-radius: 12px;
+  background: rgba(15, 23, 38, .92); border: 1px solid rgba(227, 193, 105, .2); color: #cbd8ea;
+}
+.av-origin.on { border-color: #e3c169; box-shadow: 0 0 0 2px rgba(227, 193, 105, .22) inset; }
+.av-origin-thumb { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; object-position: 50% 18%; display: block; }
+.av-origin-txt { display: flex; flex-direction: column; gap: 1px; }
+.av-origin-txt b { font-size: 12.5px; font-weight: 800; color: #e7eefb; }
+.av-origin-txt i { font-size: 10.5px; font-style: normal; font-weight: 700; color: #93a6c2; }
+.av-origin.on .av-origin-txt i { color: #e3c169; }
+.av-btn-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; border-radius: 50%; }
+.av-portrait.preset { width: 100%; height: 100%; overflow: hidden; display: block; }
+
+/* ---------- picker: player name field ---------- */
+.av-namefield {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 6px 10px; border-radius: 12px;
+  background: rgba(15, 23, 38, .92); border: 1px solid rgba(227, 193, 105, .2);
+}
+.av-namefield-lb { font-size: 12px; font-weight: 800; color: #93a6c2; white-space: nowrap; }
+.av-namefield input {
+  flex: 1 1 auto; min-width: 0; font: inherit; font-size: 13px; font-weight: 800;
+  color: #ffe6ad; background: transparent; border: 0; outline: none; text-align: end;
+  padding: 4px 2px;
+}
+.av-namefield input::placeholder { color: #6f819c; font-weight: 700; }
+/* the match bar keeps its shape whatever the name is */
+#bar-p1 .lb-name {
+  display: block; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 380px) { #bar-p1 .lb-name { max-width: 74px; } }

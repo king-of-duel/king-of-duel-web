@@ -1,0 +1,42 @@
+/* =====================================================================
+   PER-ARENA CELL RECTS
+   Each arena's artwork draws its five-by-four grid of cells in a slightly
+   different place. The numbers below are measured from each arena's own
+   artwork (www/img/field-win-<arena>.jpg) by tools/arena-cells.py, which
+   finds the painted cell borders, so the zones land on the painted cells
+   instead of on the egypt geometry the base rects in field.css assume.
+
+   Units: percentages of .field-inner, the artwork's coordinate box, the same
+   box the base rects use. Columns are explicit per arena because the painted
+   dividers are not evenly spaced. The city artwork draws every cell as its
+   own panel with a gap, so it gets a column gap and shorter, lower rows.
+   ===================================================================== */
+/* egypt: columns 19.79 20.03 20.16 20.02 19.99 */
+html[data-arena="egypt"] #screen-game .zones {
+  grid-template-columns: 19.79% 20.03% 20.16% 20.02% 19.99%;
+}
+html[data-arena="egypt"] #screen-game #st-p2 { left: 30.792%; top: 24.924%; width: 58.166%; height: 8.978%; }
+html[data-arena="egypt"] #screen-game #mon-p2 { left: 30.792%; top: 34.575%; width: 58.166%; height: 8.774%; }
+html[data-arena="egypt"] #screen-game #mon-p1 { left: 30.792%; top: 51.698%; width: 58.166%; height: 8.812%; }
+html[data-arena="egypt"] #screen-game #st-p1 { left: 30.792%; top: 61.225%; width: 58.166%; height: 8.812%; }
+
+/* space: columns 19.98 19.97 20.11 19.97 19.98 */
+html[data-arena="space"] #screen-game .zones {
+  grid-template-columns: 19.98% 19.97% 20.11% 19.97% 19.98%;
+}
+html[data-arena="space"] #screen-game #st-p2 { left: 30.660%; top: 24.924%; width: 58.326%; height: 8.978%; }
+html[data-arena="space"] #screen-game #mon-p2 { left: 30.660%; top: 34.575%; width: 58.326%; height: 8.774%; }
+html[data-arena="space"] #screen-game #mon-p1 { left: 30.660%; top: 51.698%; width: 58.326%; height: 8.812%; }
+html[data-arena="space"] #screen-game #st-p1 { left: 30.660%; top: 61.225%; width: 58.326%; height: 8.812%; }
+
+/* city: five separate panels, gap 0.0302 of the artwork = 3.99% of the row */
+html[data-arena="crystal"] #screen-game .zones {
+  column-gap: 3.99%;
+}
+html[data-arena="crystal"] #screen-game #st-p2 { left: 33.486%; top: 29.639%; width: 52.708%; height: 6.237%; }
+html[data-arena="crystal"] #screen-game #mon-p2 { left: 33.486%; top: 37.677%; width: 52.708%; height: 6.269%; }
+html[data-arena="crystal"] #screen-game #mon-p1 { left: 33.486%; top: 49.833%; width: 52.708%; height: 6.269%; }
+html[data-arena="crystal"] #screen-game #st-p1 { left: 33.486%; top: 57.967%; width: 52.708%; height: 6.204%; }
+/* the turn badge sits on the painted banner band, which is lower in city */
+html[data-arena="crystal"] #screen-game #medal { top: 43.946%; height: 5.887%; }
+

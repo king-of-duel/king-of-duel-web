@@ -1,0 +1,447 @@
+/* =========================================================================
+   LANDSCAPE DUEL — the wide table.
+   The painted landscape field is a 1300x500 canvas: a square 500x500 board on
+   one side and a column carrying the two life bars, the card sheet, the turn
+   badge and the buttons on the other. Every rect comes from
+   css/land-rects.css, which is generated from tools/_field-rects-land.json,
+   the same file the painter paints against.
+
+   data-hand="right" keeps the board on the left, data-hand="left" mirrors the
+   whole table: the painted art is flipped and every rect moves to the other
+   side, so the controls land under whichever thumb the player uses.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game {
+    --handstrip: clamp(74px, 23dvh, 104px);
+    display: block;
+    overflow: hidden;
+  }
+
+  /* the art fills the band above the hand strip */
+  html[data-land="on"] #screen-game #board-wrap {
+    position: absolute; inset: 0 0 var(--handstrip) 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  html[data-land="on"] #screen-game .field { flex: 0 0 auto; }
+  html[data-land="on"] #screen-game .field-inner {
+    left: 0; top: 0; width: 100%; height: 100%;
+    container-type: size;
+    /* sized to the board, so the taper reads the same at every aspect ratio */
+    perspective: 52vh;
+  }
+  html[data-land="on"] #screen-game .field-img {
+    left: 0; top: 0; width: 100%; height: 100%;
+  }
+
+  /* the painted band meets the wall on a hard edge: one deliberate frame in
+     each arena's accent, with the band's edge shadowed into the wall */
+  html[data-land="on"] #screen-game .board-plate {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid var(--band-line, rgba(226, 186, 108, .8));
+    border-radius: 12px;
+    /* the board is a table standing in the hall: its plate carries the cells
+       and covers the stone behind them */
+    background: linear-gradient(180deg, rgb(48, 34, 22), rgb(20, 13, 8) 62%, rgb(13, 9, 6));
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, .82), inset 0 0 5px var(--band-glow, rgba(255, 190, 90, .3)),
+                0 10px 30px rgba(0, 0, 0, .55);
+    pointer-events: none;
+  }
+  #screen-game .board-plate { display: none; }
+  html[data-land="on"] #screen-game .board-plate { display: block; }
+  html[data-land="on"][data-arena="egypt"] #screen-game {
+    --band-line: rgba(230, 190, 110, .85);
+    --band-glow: rgba(255, 200, 110, .32);
+  }
+  html[data-land="on"][data-arena="space"] #screen-game {
+    --band-line: rgba(130, 214, 244, .85);
+    --band-glow: rgba(120, 210, 255, .34);
+  }
+  html[data-land="on"][data-arena="crystal"] #screen-game {
+    --band-line: rgba(216, 192, 154, .8);
+    --band-glow: rgba(230, 200, 160, .28);
+  }
+
+  /* one even five-column grid; the painted gutters are 8px of the 1300 canvas */
+  html[data-land="on"] #screen-game .zones {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 0.615%;
+  }
+  html[data-land="on"] #screen-game .zones > .slot {
+    border: 1px solid rgba(226, 186, 108, .5);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .18);
+    box-shadow: 0 0 10px rgba(255, 190, 90, .16) inset;
+  }
+  html[data-land="on"][data-arena="space"] #screen-game .zones > .slot {
+    border-color: rgba(150, 200, 240, .5);
+    box-shadow: 0 0 10px rgba(120, 190, 255, .16) inset;
+  }
+  html[data-land="on"][data-arena="crystal"] #screen-game .zones > .slot {
+    border-color: rgba(196, 176, 150, .5);
+    box-shadow: 0 0 10px rgba(220, 190, 150, .14) inset;
+  }
+
+  /* the turn badge, centred inside the painted badge frame */
+  html[data-land="on"] #screen-game #medal {
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  html[data-land="on"] #screen-game #medal .turn-badge {
+    position: static;
+    margin-inline-start: 0 !important;
+    max-width: 94%;
+    padding: 2px 6px;
+    gap: 5px;
+  }
+  /* the badge has to fit the painted plate at 640x360 and 800x360 too, where
+     the plate is barely wider than the pill and the turn number together */
+  html[data-land="on"] #screen-game #turn-pill { font-size: clamp(7px, 1.7cqw, 12px); padding: 1px 6px; }
+  html[data-land="on"] #screen-game .turn-num { font-size: clamp(6px, 1.5cqw, 11px); }
+  /* the painted plate is narrower than the pill and the turn number side by
+     side at the smaller sizes, so the badge wraps onto two lines instead of
+     spilling out of its frame (seen at 640x360 and 800x360, worst in mirror
+     mode where the spill runs off the screen edge) */
+  html[data-land="on"] #screen-game #medal .turn-badge {
+    flex-wrap: wrap; justify-content: center; row-gap: 1px; max-width: 96%;
+  }
+
+  /* the card sheet in the painted panel: art on top, then name, type, text */
+  html[data-land="on"] #screen-game #peek {
+    position: absolute;
+    right: auto; bottom: auto;
+    transform: none;
+    z-index: 26;
+  }
+  html[data-land="on"] #screen-game #peek.on { transform: none; }
+  html[data-land="on"] #screen-game #peek .pk {
+    flex-direction: column; height: calc(100% - 24px); padding: 6px; gap: 5px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(34, 23, 13, .95), rgba(14, 9, 6, .97));
+    border: 1px solid rgba(226, 186, 108, .45);
+    box-shadow: 0 0 16px rgba(255, 190, 90, .14) inset;
+  }
+  html[data-land="on"] #screen-game #peek .pk-art { width: 100%; aspect-ratio: 3 / 4; max-height: 62%; object-fit: cover; }
+  html[data-land="on"] #screen-game #peek .pk-body { flex: 1 1 auto; overflow: hidden; }
+  html[data-land="on"] #screen-game #peek .pk-name { font-size: clamp(9px, 2.6cqw, 15px); line-height: 1.2; margin-bottom: 1px; }
+  html[data-land="on"] #screen-game #peek .pk-type { font-size: clamp(7px, 1.9cqw, 11px); margin-bottom: 2px; }
+  html[data-land="on"] #screen-game #peek .pk-text { font-size: clamp(8px, 2.1cqw, 12px); line-height: 1.45; overflow: hidden; }
+  html[data-land="on"] #screen-game #peek .pk-stats { font-size: clamp(9px, 2.4cqw, 14px); margin-top: 3px; gap: 4px; }
+  html[data-land="on"] #screen-game #peek .pk-stats span { padding: 1px 0; }
+  html[data-land="on"] #screen-game #peek .pk-lv { width: 16px; height: 16px; font-size: 9px; top: 3px; left: 3px; }
+
+  /* the sheet at rest: the arena emblem, quiet, never an empty black box */
+  html[data-land="on"] #screen-game #peek .pk-rest {
+    display: grid; place-items: center; height: 100%;
+    background: linear-gradient(180deg, rgba(28, 19, 11, .9), rgba(12, 8, 6, .94));
+    border: 1px solid rgba(226, 186, 108, .3);
+    border-radius: 10px;
+  }
+  html[data-land="on"] #screen-game #peek .pk-emblem {
+    display: flex; align-items: center; gap: 10px;
+    font: 800 clamp(10px, 2.6vh, 16px)/1 "Noto Kufi Arabic", system-ui;
+    color: rgba(226, 186, 108, .55);
+    letter-spacing: .12em;
+    text-shadow: 0 1px 3px #000;
+  }
+  html[data-land="on"] #screen-game #peek .pk-emblem i {
+    display: block; width: clamp(18px, 4vh, 30px); height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(226, 186, 108, .5), transparent);
+  }
+
+  /* A tapped card opens inside the sheet column in landscape, never over the
+     board: the compact action overlay, with its buttons under the card. */
+  html[data-land="on"] #screen-game #zoom .zoom-sheet {
+    left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.023077) !important;
+    top: calc(var(--arty, 0px) + var(--arth, 100vh) * 0.192) !important;
+    width: calc(var(--artw, 100vw) * 0.261538) !important;
+    height: calc(var(--arth, 100vh) * 0.760) !important;
+    /* the card has to fit the frame with its hint and buttons under it, so the
+       width is ours, not the portrait calculation's (which JS sets inline) */
+    /* the card fills the height of the painted frame with its buttons under
+       it, so the frame holds a card instead of waiting for one */
+    --zw: calc((var(--arth, 100vh) * 0.760 - 75px) * 0.673) !important;
+    max-height: none;
+    gap: 5px;
+    /* stops above the phase strip at the foot of the frame */
+    padding: 10px 8px 26px;
+    justify-content: center;
+    overflow: hidden;
+    transform: none;
+    animation: none;
+  }
+  html[data-hand="left"] #screen-game #zoom .zoom-sheet {
+    left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.715385) !important;
+  }
+  html[data-land="on"] #screen-game #zoom .zoom-card .card { border-radius: 12px; }
+  /* the close button sits in the frame's own top corner, never over the bars */
+  html[data-land="on"] #screen-game #zoom .zoom-x {
+    position: fixed; width: 24px; height: 24px; font-size: 14px;
+    left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.023077 + var(--artw, 100vw) * 0.261538 - 30px) !important;
+    top: calc(var(--arty, 0px) + var(--arth, 100vh) * 0.192 + 4px) !important;
+    right: auto !important;
+  }
+  html[data-land="on"][data-hand="left"] #screen-game #zoom .zoom-x {
+    left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.715385 + var(--artw, 100vw) * 0.261538 - 30px) !important;
+  }
+  html[data-land="on"] #screen-game #zoom .zoom-hint { font-size: clamp(7px, 1.8vh, 10px); padding: 0 4px; text-align: center; }
+  html[data-land="on"] #screen-game #zoom .zoom-acts {
+    display: flex; flex-direction: row; flex-wrap: nowrap; gap: 5px;
+    justify-content: center; width: 100%; margin-top: auto;
+    /* the column already has the painted frame: no second pill inside it */
+    background: none; border: 0; padding: 0; border-radius: 0;
+  }
+  /* every action of the card sits on one row inside the frame: a wrapped
+     second row used to fall past the frame's bottom edge */
+  html[data-land="on"] #screen-game #zoom .zoom-acts .ctl {
+    font-size: clamp(7px, 1.7vh, 11px); padding: 5px 3px; flex: 1 1 0; min-width: 0;
+    height: clamp(26px, 7.5vh, 38px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* the buttons say what the card does; the hint line would only push them
+     past the frame's foot */
+  html[data-land="on"] #screen-game #zoom .zoom-hint { display: none; }
+
+  /* the buttons: two columns of three inside the painted strip */
+  html[data-land="on"] #screen-game #controls {
+    position: fixed; inset: 0; padding: 0;
+    background: none; border: none; pointer-events: none;
+  }
+  html[data-land="on"] #screen-game #controls .ctl-row {
+    position: fixed;
+    transform: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    pointer-events: auto;
+  }
+  html[data-land="on"] #screen-game #controls .ctl {
+    font-size: clamp(7px, 1.6vh, 10px); padding: 2px 1px; min-width: 0; width: 100%;
+    line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* the two turn keys carry longer words than the rest of the row, so they
+     wrap onto a second line instead of being cut off in a narrow cell */
+  html[data-land="on"] #screen-game #controls .turn-key {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    line-height: 1.05; padding: 1px 2px;
+  }
+
+  /* the phase strip: a caption row under the sheet frame, inside the column,
+     never over the board */
+  html[data-land="on"] #screen-game #controls #phase-bar {
+    position: fixed;
+    top: calc(var(--arty, 0px) + var(--arth, 100vh) * 0.925);
+    bottom: auto;
+    transform: none;
+    display: flex; flex-direction: row; gap: 2px;
+    padding: 0; border-bottom: 0;
+    pointer-events: none;
+    width: calc(var(--artw, 100vw) * 0.261538);
+    justify-content: center;
+  }
+  html[data-hand="right"] #screen-game #controls #phase-bar { left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.023077); right: auto; }
+  html[data-hand="left"] #screen-game #controls #phase-bar { left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.715385); right: auto; }
+  html[data-land="on"] #screen-game #controls #phase-bar .ph {
+    flex: 0 1 auto; font-size: clamp(6px, 1.5vh, 9px); padding: 1px 2px 3px; min-width: 0;
+  }
+  html[data-land="on"] #screen-game #controls #phase-bar .ph.on::after {
+    left: 12%; right: 12%; top: auto; bottom: 0; height: 2px; width: auto;
+  }
+
+  /* A question with its buttons takes the sheet column, exactly where the card
+     sits, so in landscape nothing is ever drawn over the board or the hand.
+     An empty prompt leaves no mark on the stone at all. */
+  html[data-land="on"] #screen-game #controls #prompt { display: none; }
+  html[data-land="on"] #screen-game #controls #prompt.on {
+    position: fixed;
+    left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.023077);
+    top: calc(var(--arty, 0px) + var(--arth, 100vh) * 0.192);
+    width: calc(var(--artw, 100vw) * 0.261538);
+    /* stops above the phase strip at the foot of the frame, so the phase
+       stays readable while a question is up */
+    height: calc(var(--arth, 100vh) * 0.760 - 26px);
+    max-width: none; transform: none; margin: 0;
+    display: flex; flex-direction: column; justify-content: center; gap: 9px;
+    padding: 12px 10px; border-radius: 10px;
+    background: linear-gradient(180deg, rgba(34, 23, 13, .97), rgba(12, 8, 6, .98));
+    border: 1px solid rgba(226, 186, 108, .5);
+    box-shadow: 0 0 16px rgba(255, 190, 90, .14) inset;
+    white-space: normal; overflow: hidden;
+    z-index: 44;
+  }
+  html[data-land="on"][data-hand="left"] #screen-game #controls #prompt.on {
+    left: calc(var(--artx, 0px) + var(--artw, 100vw) * 0.715385);
+  }
+  html[data-land="on"] #screen-game #controls #prompt.on .pr-txt {
+    font-size: clamp(10px, 2.7vh, 15px); line-height: 1.4; text-align: center;
+  }
+  html[data-land="on"] #screen-game #controls #prompt.on .pr-btns {
+    flex-wrap: wrap; justify-content: center; gap: 7px;
+  }
+  html[data-land="on"] #screen-game #controls #prompt.on .pr-btns .ctl {
+    height: clamp(30px, 8.5vh, 44px); font-size: clamp(9px, 2.4vh, 13px); padding: 0 12px;
+  }
+
+  /* a tapped card lights up where it lies: lifting or scaling it in the strip
+     pushed it up over the phase strip and out of the hand */
+  html[data-land="on"] #screen-game #hand-p1 .card.sel,
+  html[data-land="on"] #screen-game #hand-p1 .card.selected {
+    transform: none !important;
+    z-index: 6;
+    box-shadow: 0 0 0 2px rgba(255, 214, 140, .9), 0 6px 16px rgba(0, 0, 0, .6);
+  }
+
+  /* the hand along the bottom edge, in its own strip */
+  html[data-land="on"] #screen-game #hand-p1 {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    height: var(--handstrip); padding: 0 2% 8px; box-sizing: border-box;
+    align-items: flex-end;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: linear-gradient(180deg, #0d0906 0%, #0a0705 60%, #080605 100%);
+    box-shadow: inset 0 7px 14px rgba(0, 0, 0, .65);
+  }
+  html[data-land="on"] #screen-game #hand-p1 .card { margin: 0 -4px; }
+
+  /* the two life bars sit in the art now, on their painted plaques */
+  html[data-land="on"] #screen-game #bar-p2,
+  html[data-land="on"] #screen-game #bar-p1 {
+    position: fixed;
+    right: auto; bottom: auto;
+    border-radius: 8px;
+    border: 1px solid rgba(226, 186, 108, .22);
+    background: linear-gradient(180deg, rgba(26, 18, 10, .92), rgba(11, 8, 6, .92));
+  }
+  html[data-land="on"] #screen-game .lb-face { --portrait-size: 26px; }
+  html[data-land="on"] #screen-game .lb-name { font-size: clamp(7px, 1.9vh, 10px); }
+  html[data-land="on"] #screen-game .lb-diff { display: none; }
+  html[data-land="on"] #screen-game .lb-meta { display: none; }
+
+  /* the opponent's taunt, on the stone under the board */
+  html[data-land="on"] #screen-game #foe-say {
+    position: fixed; top: auto; bottom: calc(var(--handstrip) + 34px);
+    max-width: 30vw; margin: 0; font-size: clamp(7px, 1.9vh, 10px); line-height: 1.2;
+    padding: 3px 9px; border-radius: 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-hand="right"] #screen-game #foe-say { left: 8px; right: auto; inset-inline-end: auto; }
+  html[data-hand="left"] #screen-game #foe-say { right: 8px; left: auto; }
+
+  /* the win card is sized by the screen height, so it never runs off the top */
+  html[data-land="on"] #screen-game #victory .vic-card { width: min(52vh, 240px); }
+  html[data-land="on"] #screen-game #victory .vic-ribbon { font-size: 22px; }
+  html[data-land="on"] #screen-game #victory .vic-inner { gap: 6px; }
+  html[data-land="on"] #screen-game #victory .vic-name { font-size: 11px; padding: 4px 8px; }
+  html[data-land="on"] #screen-game #victory .vic-line { font-size: 10px; }
+
+  /* the build stamp, small, on the stone under the board */
+  html[data-land="on"] #screen-game #field .build-stamp {
+    position: fixed; bottom: 2px; top: auto;
+    transform: none;
+    z-index: 40; font-size: 6.5px; opacity: .5;
+  }
+  html[data-hand="right"] #screen-game #field .build-stamp { right: 8px; left: auto; }
+  html[data-hand="left"] #screen-game #field .build-stamp { left: 8px; right: auto; }
+  html[data-land="on"] #screen-game #log-panel { max-height: 92%; }
+}
+
+/* =========================================================================
+   THE GRAVEYARDS
+   Two quiet tiles in the strip between the board and the controls: a stacked
+   card back and the count, the foe's above the player's. Their rects come
+   from css/land-rects.css, so they mirror with the rest of the table. Tapping
+   one opens that graveyard as a full list (see #grave-view in style.css).
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .grave-zone {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 5px 4px 4px;
+    border: 2px solid var(--band-line);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgb(38, 26, 17), rgb(17, 11, 7) 68%, rgb(11, 8, 6));
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .55) inset, 0 6px 16px rgba(0, 0, 0, .5);
+    cursor: pointer; pointer-events: auto; z-index: 4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-land="on"] #screen-game .grave-zone:active { filter: brightness(1.18); }
+  html[data-land="on"] #screen-game .grave-zone:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack {
+    position: relative; display: block; width: 40%; aspect-ratio: 3 / 4;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack > * {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+    border-radius: 3px; border: 1px solid rgba(226, 186, 108, .45);
+    overflow: hidden; background: #0d1729;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack .b2 { transform: rotate(-8deg) translateX(-10%); }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack .b1 { transform: rotate(-4deg) translateX(-5%); }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack .b0 { transform: none; }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack .b0 svg { width: 100%; height: 100%; display: block; }
+  html[data-land="on"] #screen-game .grave-zone.empty .gy-stack { opacity: .38; }
+  html[data-land="on"] #screen-game .grave-zone.empty .gy-stack .b1,
+  html[data-land="on"] #screen-game .grave-zone.empty .gy-stack .b2 { display: none; }
+  html[data-land="on"] #screen-game .grave-zone .gy-count {
+    position: absolute; top: 4%; inset-inline-start: 5%;
+    min-width: 26%; padding: 0 5px; text-align: center;
+    font: 800 clamp(9px, 2.5cqw, 14px)/1.5 "Noto Kufi Arabic", system-ui;
+    color: #1e1405; background: linear-gradient(180deg, #ffe1a0, #cfa64a);
+    border-radius: 999px; box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    font: 700 clamp(7px, 1.9cqw, 11px)/1.25 "Noto Kufi Arabic", system-ui;
+    color: rgba(240, 226, 196, .82); text-align: center;
+    white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+}
+
+/* =========================================================================
+   THE COLOUR OF THE TWO HALVES
+   The reference is alive because the halves are coloured, not because the art
+   is brighter: the foe's two rows glow red, the player's two glow blue, and a
+   gold divider runs between them. The painted stone stays underneath, so this
+   is colour on our own art rather than a repaint.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #st-p2 .slot,
+  html[data-land="on"] #screen-game #mon-p2 .slot {
+    border-color: rgba(238, 104, 78, .62);
+    background: radial-gradient(120% 130% at 50% 50%, rgba(158, 44, 30, .34), rgba(58, 14, 10, .2));
+    box-shadow: 0 0 12px rgba(255, 96, 62, .26) inset, 0 0 10px rgba(220, 62, 40, .18);
+  }
+  html[data-land="on"] #screen-game #st-p1 .slot,
+  html[data-land="on"] #screen-game #mon-p1 .slot {
+    border-color: rgba(96, 176, 240, .62);
+    background: radial-gradient(120% 130% at 50% 50%, rgba(32, 94, 156, .34), rgba(8, 24, 44, .2));
+    box-shadow: 0 0 12px rgba(96, 176, 255, .26) inset, 0 0 10px rgba(60, 140, 220, .18);
+  }
+  /* the gold divider between the halves */
+  html[data-land="on"] #screen-game .board-plate::after {
+    content: ""; position: absolute; left: 2.5%; right: 2.5%; top: 50%; height: 2px;
+    transform: translateY(-1px); pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 214, 130, .9), transparent);
+    box-shadow: 0 0 10px rgba(255, 200, 110, .55);
+  }
+}
+
+/* =========================================================================
+   THE TILT
+   The table is seen from above at an angle: one transform on the deck layer
+   (the stone, the slot grid and the cards on it), so the whole surface recedes
+   together and stays in one coordinate system. Everything above the board and
+   the hand stay flat, so text stays readable and taps stay predictable.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .field-deck {
+    position: absolute; inset: 0;
+    /* pivot at the near edge: the far rows recede and narrow, the near row keeps
+       its exact footprint so the graveyard and rails never get overlapped */
+    transform: rotateX(34deg);
+    transform-origin: 50% 100%;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+}

@@ -1,0 +1,349 @@
+/* =====================================================================
+   WIDE VIEWPORT GUARD
+   The app is a phone-portrait layout. On a viewport wider than it is tall
+   (a tablet on its side, split screen, a desktop browser, or an activity that
+   somehow got rotated) the active screen is shown as a fixed 390x844 stage,
+   scaled down to fit the height and centred, with the stone behind it.
+
+   It is a fixed box rather than a narrow column on purpose. A rotated phone
+   viewport is 800x360: a phone-shaped column there would be 166px wide, the
+   button bar would wrap to four rows, and the board would be squeezed to
+   nothing — which is exactly the defect this guard exists to prevent. Scaling
+   the real portrait layout keeps every proportion the user already approved.
+
+   --stage-scale is written by fitStage() in ui.js.
+   When the landscape duel ships, html[data-land="on"] switches the duel
+   screen to the wide layout and this guard steps aside for it.
+   ===================================================================== */
+@media (orientation: landscape) {
+  /* the surround is the game's own stone, not the purple menu wall: on a wide
+     viewport the letterbox should read as the table the board sits on */
+  html:not([data-land="on"]) body {
+    background: #05040a;
+  }
+  html:not([data-land="on"]) body::before {
+    background:
+      radial-gradient(90% 45% at 50% 0%, rgba(255, 178, 80, .10), transparent 70%),
+      radial-gradient(80% 50% at 50% 100%, rgba(255, 140, 40, .06), transparent 72%),
+      linear-gradient(180deg, #171009 0%, #100a06 42%, #0a0705 100%);
+  }
+  html:not([data-land="on"]) .screen.active,
+  html:not([data-land="on"]) #screen-game.active {
+    left: calc(50% - 195px * var(--stage-scale, 0.42));
+    top: calc(50% - 422px * var(--stage-scale, 0.42));
+    right: auto;
+    bottom: auto;
+    width: 390px;
+    height: 844px;
+    transform: scale(var(--stage-scale, 0.42));
+    transform-origin: 0 0;
+    box-shadow: 0 0 0 1px rgba(226, 186, 108, .16), 0 0 70px rgba(0, 0, 0, .85);
+  }
+  /* the gold hairline frame follows the stage, not the whole screen */
+  html:not([data-land="on"]) .frame {
+    left: calc(50% - 195px * var(--stage-scale, 0.42) + 4px);
+    right: calc(50% - 195px * var(--stage-scale, 0.42) + 4px);
+    top: calc(50% - 422px * var(--stage-scale, 0.42) + 4px);
+    bottom: calc(50% - 422px * var(--stage-scale, 0.42) + 4px);
+  }
+}
+
+/* nothing sits under the notch or the system bars, on any screen */
+.screen.active {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+#screen-game.active {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* the hand and the button bar keep clear of the home indicator */
+#screen-game #hand-p1 {
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+#screen-game #controls {
+  padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+}
+/* =========================================================================
+   THE CARD FACE — his frame image IS the card.
+   One uniform scale of www/img/card/front.webp (1024x1536) to the card box, no
+   slicing, no stretching, nothing of his redrawn. Our content sits in the
+   windows his drawing leaves, at the fractions measured once from the image:
+     name bar   left 24.6%  top 4.4%   w 58.6%  h 7.8%
+     art window left 9.0%   top 16.4%  w 82.0%  h 35.2%
+     red bar    left 7.6%   top 59.0%  w 26.4%  h 5.4%
+     blue bar   left 55.9%  top 59.0%  w 29.3%  h 5.4%
+     text box   left 9.0%   top 68.5%  w 82.0%  h 20.8%
+   The card box is his aspect (2:3), so the scale is uniform at every size and
+   the percentages hold. His gem stays empty: no tint, no overlay.
+   ========================================================================= */
+.card {
+  position: relative; overflow: hidden; cursor: pointer;
+  display: block; padding: 0; border: 0; border-radius: 8px;
+  aspect-ratio: 1024 / 1536;
+  background: #0b0f2a url(../img/card/front.webp) center center / 100% 100% no-repeat;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .62);
+  container-type: size;
+  --gem: #8a5bd0;
+}
+.card::before, .card::after { content: none; display: none; }
+/* his round gem carries the card's attribute: his gold ring and his gem shape
+   are untouched, the glass is tinted to the element and the glyph sits inside */
+.card .c-gem {
+  /* his blue orb, measured from his own frame: centre 12.84% of the width,
+     8.30% of the height, inner disc 18.65% of the width across */
+  position: absolute; left: 3.52%; top: 2.08%; width: 18.65%; aspect-ratio: 1;
+  display: block; z-index: 2; pointer-events: none; border-radius: 50%;
+  background: none; border: 0; box-shadow: none;
+}
+.card .c-gem svg {
+  position: absolute; left: 50%; top: 50%; width: 66%; height: 66%; z-index: 3;
+  transform: translate(-50%, -50%); mix-blend-mode: normal;
+  fill: none; stroke: #f7cd74; stroke-width: 2.1;
+  stroke-linejoin: round; stroke-linecap: round; stroke-linejoin: round; stroke-linecap: round;
+  /* a thin dark rim and a warm glow, so the gold reads on his blue glass */
+  filter: drop-shadow(0 0 1.4px #2a1704) drop-shadow(0 0 1.4px #2a1704) drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 5px rgba(255,206,120,.45));
+  opacity: 1;
+}
+
+/* his name bar */
+.card .c-band {
+  position: absolute; left: 24.6%; top: 4.4%; width: 58.6%; height: 7.8%;
+  display: flex; align-items: center; justify-content: center; gap: 3%;
+  background: none; border: 0; box-shadow: none; padding: 0 3%;
+  /* the level sits at the empty end of his name bar, never over the name */
+}
+.card .c-name {
+  flex: 1 1 auto; min-width: 0; text-align: center;
+  font-size: 4.2cqw; line-height: 1.05; font-weight: 800;
+  color: #ffeec4; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .7);
+  white-space: nowrap; overflow: hidden; background: none; border: 0; padding: 0;
+}
+.card .c-lvl { position: static; flex: 0 0 auto; }
+
+/* his art window: filled edge to edge, cropped to the window, never squashed */
+.card .c-art {
+  /* his painting gets the empty area of the card at full height, in a window
+     close to the painting's own portrait shape, so the subject is large and
+     the whole painting still shows */
+  /* the window is the frame's own inner opening: wide, edge to edge inside his
+     border. The painting is 2:3 and this opening is wider, so covering it crops
+     only top and bottom, never the sides, and the frame's empty field is gone */
+  /* measured off his frame: the opening runs from the gold border at 2.7% to
+     the gold border at 93.4%, and from 14.2% down to the divider at 54.4%, so
+     the painting is the only thing inside that opening and no field shows at
+     the sides */
+  position: absolute; left: 2.7%; top: 14.2%; width: 90.7%; height: 40.2%;
+  overflow: hidden; border-radius: 2.6cqw; border: 0;
+  /* the wash behind the illustration: the card's own element colour, dark, so
+     the window reads full while the whole artwork stays visible */
+  background:
+    radial-gradient(circle at 50% 44%, rgba(var(--el), .34), rgba(var(--el), .12) 52%, rgba(4, 4, 10, .96) 100%),
+    #05050a;
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, .85);
+}
+.card .c-art svg, .card .c-art img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-position: 50% 50%; display: block;
+}
+/* the fitted painting: whole, never cropped, its outer 12% feathered so there
+   is no line where it meets the sides */
+.card .c-art img.ca-img {
+  /* the painting fills the window edge to edge; object-position is set per
+     card so an off-centre subject stays whole */
+  object-fit: cover; z-index: 2;
+}
+.card .c-art svg { object-fit: contain; }
+.card .c-art img.ca-ml, .card .c-art img.ca-mr { display: none !important; }
+/* the two mirrored halves that fill the gap, carrying the painting's own
+   colour: the same picture reflected outward, only softly blurred and a touch
+   darker toward the frame */
+/* the ground: the painting itself, full window, softened but at its own
+   brightness and saturation, so the sides carry its colour and light rather
+   than a grey smear */
+.card .c-art img.ca-side {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  /* stretched to the window, not cropped: at this much blur it is the
+     painting's own colour and light spread across the window, and every edge
+     of the picture is still present in it. Inset and overscanned so the blur
+     never darkens the border */
+  /* each half is the painting itself, mirrored outward from the seam, so the
+     scene continues into the side instead of flattening into a wash */
+  display: none !important;
+}
+.card .c-art img.ca-mr { transform: scaleX(-1); }
+/* with a real painting in the window the drawn fallback steps aside */
+.card .c-art.has-art > svg { display: none; }
+
+/* his two bars: red carries the attack, blue the defence */
+.card .c-stats {
+  position: absolute; inset: 0; display: block; background: none; padding: 0;
+}
+.card .c-stats > * {
+  position: absolute; display: flex; align-items: center; justify-content: center; gap: .12em;
+  border: 0; box-shadow: none; background: none; font-weight: 800; line-height: 1;
+}
+.card .c-atk { left: 7.6%; top: 58.4%; width: 26.4%; height: 6.4%; color: #ffe4dc;
+  font-size: 5.7cqw; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .9); }
+.card .c-hp  { left: 55.9%; top: 58.4%; width: 29.3%; height: 6.4%; color: #dcebff;
+  font-size: 5.7cqw; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, .9); }
+.card .c-atk::before, .card .c-hp::before {
+  font-size: .52em; font-weight: 800; letter-spacing: .02em; opacity: .82;
+  margin-inline-end: .16em;
+}
+.card .c-atk::before { content: "ATK"; color: #ffc9bc; }
+.card .c-hp::before  { content: "DEF"; color: #bcd8ff; }
+.card .c-atk svg, .card .c-hp svg { width: .72em; height: .72em; opacity: .85; }
+.card .c-atk .num, .card .c-hp .num { font-variant-numeric: tabular-nums; }
+
+/* in the hand a card is too small for his bars to carry a legible number, so
+   the hand shows two compact chips at the card's feet instead. The card face
+   everywhere else keeps his bars and nothing of ours on his ornament. */
+.hand .card .c-atk, .hand .card .c-hp, #hand-p1 .card .c-atk, #hand-p1 .card .c-hp {
+  position: absolute; top: auto; bottom: 46.4%; width: auto; height: auto;
+  min-width: 0; padding: .06em .34em; border-radius: .22em;
+  font-size: 10.5cqw; line-height: 1.15; gap: .18em;
+  background: linear-gradient(180deg, rgba(14, 16, 34, .92), rgba(4, 5, 14, .94));
+  border: 1px solid rgba(240, 205, 120, .75);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+}
+.hand .card .c-atk, #hand-p1 .card .c-atk { left: 5.5%; color: #ffd7cc; }
+.hand .card .c-hp,  #hand-p1 .card .c-hp  { right: 5.5%; color: #d5e8ff; }
+.hand .card .c-atk svg, .hand .card .c-hp svg,
+#hand-p1 .card .c-atk svg, #hand-p1 .card .c-hp svg { width: .62em; height: .62em; }
+
+/* a spell or trap has no numbers: the red bar carries its kind */
+.card .c-kindtag {
+  position: absolute; inset: 0; display: block; background: none; border: 0;
+}
+/* one designed mark in each half of the band, so neither side sits empty */
+.card .c-kindtag .kt-l, .card .c-kindtag .kt-r {
+  position: absolute; top: 58.4%; height: 6.4%;
+  display: flex; align-items: center; justify-content: center;
+}
+.card .c-kindtag .kt-l { left: 7.6%; width: 26.4%; }
+.card .c-kindtag .kt-r { left: 55.9%; width: 29.3%; }
+.card .c-kindtag img.kt-ico { height: 104%; width: auto; display: block; }
+.card .c-kindtag svg {
+  height: 96%; width: auto; aspect-ratio: 1;
+  fill: none; stroke: #fff6e2; stroke-width: 1.7;
+  stroke-linejoin: round; stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 1)) drop-shadow(0 0 5px rgba(0, 0, 0, .8));
+}
+.card .c-kindtag .kt-r svg { opacity: .82; }
+
+/* his text box */
+.card .c-text {
+  position: absolute; left: 8.6%; top: 67.4%; width: 82.8%; height: 22.4%;
+  overflow: hidden; border-radius: 2px; border: 0;
+  padding: 2.4% 4% 1.8%; text-align: center; direction: rtl;
+  display: flex; align-items: center; justify-content: center;
+  color: #e9e4ff; background: none; box-shadow: none;
+  font-size: 4.15cqw; line-height: 1.28;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .65);
+}
+.card .c-text > span, .card .c-text > b { display: block; width: 100%; }
+.card.no-text .c-text { display: none; }
+.card .c-meta { display: none; }
+
+/* the type glyph on a spell or trap, on its plate under the art */
+.card .c-kindtag { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.card .c-kindtag b { font-weight: 800; }
+.card .sub-glyph {
+  width: .92em; height: .92em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round;
+}
+
+/* the type plate keeps his dark glassy panel, not a gold bar */
+/* the band is two drawn marks now, not a plate of words: it paints nothing
+   itself, it only positions the marks over his own bars */
+#screen-game .card .c-kindtag, #peek .card .c-kindtag, .hand .card .c-kindtag,
+.deck-grid .card .c-kindtag, .card .c-kindtag {
+  color: #ffeec4;
+  background: none;
+  border: 0;
+}
+
+/* ---- the reference's small marks ---- */
+/* the heart and the number on the life plaque */
+.lb-num::before {
+  content: "♥"; display: inline-block; margin-inline-end: 3px;
+  color: #ff5a6a; text-shadow: 0 0 8px rgba(255, 70, 90, .65), 0 1px 2px #000;
+  font-size: .92em; vertical-align: .02em;
+}
+.lifebar.foe .lb-num::before { color: #ff6a5a; }
+/* the hourglass beside the turn number */
+.turn-num { display: inline-flex; align-items: center; gap: 3px; }
+.turn-hourglass {
+  width: .95em; height: 1.15em; fill: none; stroke: #ffe9c0; stroke-width: 1.6;
+  stroke-linejoin: round; stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8));
+}
+/* the portrait in a gold ring */
+.lb-face, #hero-p1, #hero-p2 {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(240, 205, 120, .85), 0 0 0 3px rgba(0, 0, 0, .55),
+    0 3px 10px rgba(0, 0, 0, .6);
+}
+/* the empty zones: a faint watermark so an empty board still reads */
+.slot .zone-svg { opacity: .16; }
+#st-p2 .slot .zone-svg, #mon-p2 .slot .zone-svg { color: rgba(255, 190, 170, .9); }
+#st-p1 .slot .zone-svg, #mon-p1 .slot .zone-svg { color: rgba(180, 220, 255, .9); }
+
+/* =========================================================================
+   HIS PLATE AS THE FIELD (crystal). No transform on the field at all: his
+   board already has the perspective drawn into it, so the plate is drawn as
+   it is, scaled to fit the box without cropping a slot row, with his sky
+   behind it. Each slot carries its own homography from arena-quads.js.
+   ========================================================================= */
+#arena-sky, #arena-plate { display: none; }
+html[data-arena="crystal"] #screen-game #arena-sky {
+  display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-position: center center; background-size: cover; background-repeat: no-repeat;
+  background-image: url(../img/arena/backdrop-port.webp);
+}
+html[data-arena="crystal"][data-land="on"] #screen-game #arena-sky {
+  background-image: url(../img/arena/backdrop-land.webp);
+}
+html[data-arena="crystal"] #screen-game #arena-plate {
+  display: block; position: absolute; z-index: 1; pointer-events: none;
+  object-fit: fill;
+}
+html[data-arena="crystal"] #screen-game .field-img,
+html[data-arena="crystal"] #screen-game .board-plate { display: none !important; }
+html[data-arena="crystal"] #screen-game .field-deck { transform: none !important; }
+html[data-arena="crystal"] #screen-game .zones {
+  position: absolute !important; inset: 0 !important;
+  left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  display: block !important; z-index: 3;
+}
+html[data-arena="crystal"] #screen-game .zones > .slot {
+  position: absolute; margin: 0;
+  background: none; border: 0; box-shadow: none;
+}
+
+/* his designed attribute icons sit in the gem at 66% of its inner circle,
+   centred, with no disc behind them: they carry their own rim */
+.card .c-gem img.el-ico {
+  position: absolute; left: 50%; top: 50%; width: 66%; height: 66%;
+  transform: translate(-50%, -50%); display: block; z-index: 3;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .75));
+}
+/* the level, small and gold, at the empty left end of his name bar */
+.card .c-lvl { position: static; flex: 0 0 auto; }
+
+/* the name clears the level at the left end of his bar */
+.card .c-band .c-name { padding-inline-start: 1%; padding-inline-end: 3%; }
+
+/* =========================================================================
+   His two other card faces. Same gold frame, same windows, measured once from
+   the monster frame, so every zone lands in the same place on all three.
+   His own type emblem is drawn inside the top-left circle on these, so our
+   drawn element glyph steps aside and his emblem is what shows.
+   ========================================================================= */
+.card.spell { background-image: url(../img/card/front-spell.webp); }
+.card.trap  { background-image: url(../img/card/front-trap.webp); }
+.card.spell .c-gem, .card.trap .c-gem { display: none; }
+/* one ground is enough: the second mirrored half was stacking on the first and
+   flattening the sides to a single wash */

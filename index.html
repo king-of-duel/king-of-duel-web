@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06080e">
+<meta name="mobile-web-app-capable" content="yes">
+<title>King of Duel</title>
+<style>
+  /* the loading screen must own the very first paint: no white, no empty frame */
+  html, body { margin: 0; background: #0b0f16; }
+  #loader {
+    position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    background: #0d131c url("img/loading-bg.webp") center 42% / cover no-repeat;
+  }
+</style>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/field.css">
+<link rel="stylesheet" href="css/arena-cells.css">
+<link rel="stylesheet" href="css/avatar.css">
+<link rel="stylesheet" href="css/land-rects.css">
+<link rel="stylesheet" href="css/duel-land.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/hisboard.css">
+  <link rel="stylesheet" href="css/board916.css">
+</head>
+<body>
+<div id="loader">
+  <!-- his painting carries the name, so nothing is drawn over it here -->
+  <div class="ld-pct" id="ld-pct">0%</div>
+  <div class="ld-bar"><i id="ld-fill"></i></div>
+  <div class="ld-note" id="ld-note">بنجهّز الملاعب…</div>
+</div>
+<div id="app">
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+
+
+  <!-- ======================= القائمة ======================= -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-wrap">
+      <div class="logo">
+        <span class="logo-mark" id="logo-mark"></span>
+        <span class="logo-wrap">
+          <span class="logo-text">King of Duel</span>
+          <span class="logo-sub">ملك المبارزة</span>
+        </span>
+      </div>
+      <p class="tagline">دويل كروت. وحوش وتعاويذ وفخاخ مخبّاة. كل كارت، اسمه ورسمه، من عندك.</p>
+
+      <div class="progress-strip" id="menu-progress"></div>
+      <div class="last-result" id="last-result"></div>
+
+      <div class="pick">
+        <div class="pick-label" data-ar="الملعب" data-en="Arena">الملعب</div>
+      <div class="world-pick" id="arena-pick">
+        <button data-arena="crystal" class="on">البلورة</button>
+      </div>
+      </div>
+
+      <div class="pick">
+        <div class="pick-label" data-ar="العالم" data-en="World">العالم</div>
+      <button class="btn world-open" id="btn-worlds">
+        <span id="world-current">عالم الفرعون</span>
+        <span class="world-open-note" id="world-open-note"></span>
+      </button>
+      </div>
+      <div class="pick-note" id="world-note"></div>
+
+      <div class="pick">
+        <div class="pick-label" data-ar="الخصم" data-en="Opponent">الخصم</div>
+      <button class="btn world-open" id="btn-foes">
+        <span id="foe-current">بدون خصم</span>
+        <span class="world-open-note" id="foe-open-note"></span>
+      </button>
+      </div>
+
+      <div class="pick">
+        <div class="pick-label" data-ar="الصعوبة" data-en="Difficulty">الصعوبة</div>
+      <div class="diff-pick" id="diff-pick">
+        <button data-diff="easy">سهل</button>
+        <button data-diff="normal" class="on">متوسط</button>
+        <button data-diff="hard">صعب</button>
+      </div>
+      </div>
+
+      <button class="btn primary big" id="btn-play">العب دلوقتي</button>
+      <button class="btn" id="btn-deck">مجموعتي</button>
+      <button class="btn" id="btn-avatar"><span id="av-btn-face"></span><span data-ar="اختر شخصيتك" data-en="Pick your character">اختر شخصيتك</span></button>
+      <button class="btn ghost" id="btn-about" data-ar="إزاي بتتلعب؟" data-en="How to play">إزاي بتتلعب؟</button>
+      <button class="btn ghost" id="btn-settings" data-nav="settings" data-ar="الإعدادات" data-en="Settings">الإعدادات</button>
+
+      <div class="menu-foot" id="menu-foot"></div>
+    </div>
+    <div class="about-panel" id="about-panel">
+      <div class="about-inner">
+        <h3>قواعد سريعة</h3>
+        <ul>
+          <li>الاتنين بيبدأوا بـ8000 نقطة حياة. اللي نقاط الخصم توصل صفر يكسب.</li>
+          <li>مفيش طاقة. كل دور لك استدعاء واحد بس، عادي أو بالضهر.</li>
+          <li>المستوى 1-4 ينزل من غير تقدمة. 5-6 بياخد تقدمة واحدة. 7-8 بياخدوا اتنين.</li>
+          <li>الملعب 5 خانات وحوش و5 خانات تعاويذ وفخاخ.</li>
+          <li>الدور: سحب ← تحضير ← رئيسية 1 ← قتال ← رئيسية 2 ← نهاية.</li>
+          <li>كل وحش بيهجم مرة واحدة في الدور، وبيغيّر وضعه مرة واحدة في الدور.</li>
+          <li>هجوم ضد هجوم: اللي أعلى بيكسب، والفرق ضرر على صاحب الأقل. تعادل = الاتنين بيموتوا.</li>
+          <li>هجوم ضد دفاع: المدافع بيتدمر لو هجومك أعلى من دفاعه، ومفيش ضرر إلا لو عندك «اختراق» فيبقى الفرق ضرر. ولو دفاعه أعلى من هجومك، انت اللي بتاخد الفرق ضرر.</li>
+          <li>لو الخصم ملوش وحوش، اهجم عليه هو مباشرة.</li>
+          <li>التعاويذ تتفعّل من الإيد، أو تتحط بالضهر وتتفعّل في دور جاي. الفخاخ لازم تتحط الأول، وبعدها تتفعّل لما الخصم يعمل الحركة بتاعتها.</li>
+          <li>اللي بيبدأ بيتحدد عشوائياً، والاتنين بيبدوا بخمس كروت. الدور الأول مفيش فيه سحب ومفيش هجوم.</li>
+          <li>مفيش حد للإيد. اللي الكومة بتاعته تخلص وهو محتاج يسحب، يخسر.</li>
+        </ul>
+        <button class="btn small" id="btn-about-close">تمام</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================= الإعدادات ======================= -->
+  <section id="screen-worlds" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-nav="menu" data-ar="رجوع" data-en="Back">رجوع</button>
+      <div class="bar-title" data-ar="العوالم" data-en="Worlds">العوالم</div>
+      <span style="width:44px"></span>
+    </header>
+    <div class="worlds-wrap">
+      <div class="worlds-note" id="worlds-note"></div>
+      <div class="worlds-grid" id="worlds-grid"></div>
+    </div>
+  </section>
+
+  <section id="screen-foes" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-nav="menu" data-ar="رجوع" data-en="Back">رجوع</button>
+      <div class="bar-title" data-ar="الخصوم" data-en="Opponents">الخصوم</div>
+      <span style="width:44px"></span>
+    </header>
+    <div class="foes-wrap">
+      <div class="foes-note" id="foes-note">كل خصم ليه مجموعته ومستواه وكلامه. المستوى محسوب من قوة مجموعته مش مكتوب بالإيد.</div>
+      <div class="foes-grid" id="foes-grid"></div>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-nav="menu" data-ar="رجوع" data-en="Back">رجوع</button>
+      <div class="bar-title" data-ar="الإعدادات" data-en="Settings">الإعدادات</div>
+      <span style="width:44px"></span>
+    </header>
+    <div class="settings-wrap">
+      <div class="settings-label" data-ar="لغة الكروت واللعبة" data-en="Card and game language">لغة الكروت واللعبة</div>
+      <div class="lang-row">
+        <button class="lang-btn" data-lang="ar"><b>عربي</b><span>Arabic</span></button>
+        <button class="lang-btn" data-lang="en"><b>English</b><span>إنجليزي</span></button>
+      </div>
+      <div class="settings-note" data-ar="الاختيار بيتحفظ ويفضل زي ما هو." data-en="Your choice is saved and kept.">الاختيار بيتحفظ ويفضل زي ما هو.</div>
+
+      <div class="settings-label" data-ar="اليد" data-en="Hand">اليد</div>
+      <div class="lang-row">
+        <button class="hand-btn" data-hand="right"><b>يمين</b><span>Right</span></button>
+        <button class="hand-btn" data-hand="left"><b>شمال</b><span>Left</span></button>
+      </div>
+      <div class="settings-note" data-ar="الملعب على يمينك أو شمالك، والاختيار بيتحفظ." data-en="Which side the board sits on. Your choice is saved.">الملعب على يمينك أو شمالك، والاختيار بيتحفظ.</div>
+
+      <div class="settings-label" data-ar="الصوت" data-en="Sound">الصوت</div>
+      <button class="btn" id="btn-mute">الصوت: شغّال</button>
+      <div class="settings-note" data-ar="لما تقفله اللعبة تبقى ساكتة تمامًا." data-en="Off means the game stays silent.">لما تقفله اللعبة تبقى ساكتة تمامًا.</div>
+
+      <div class="settings-label" data-ar="الموسيقى" data-en="Music">الموسيقى</div>
+      <button class="btn" id="btn-music">الموسيقى: شغّالة</button>
+      <div class="settings-note" data-ar="لحن هادي بيتغيّر مع كل ملعب." data-en="A quiet theme that follows the arena.">لحن هادي بيتغيّر مع كل ملعب.</div>
+
+      <div class="settings-label" data-ar="الاهتزاز" data-en="Vibration">الاهتزاز</div>
+      <button class="btn" id="btn-vib">الاهتزاز: شغّال</button>
+      <div class="settings-note" data-ar="هزة صغيرة مع الضربات والفوز." data-en="A short buzz on hits and wins.">هزة صغيرة مع الضربات والفوز.</div>
+
+      <div class="settings-label" data-ar="التقدّم" data-en="Progress">التقدّم</div>
+      <div class="settings-note" id="progress-note"></div>
+      <button class="btn ghost" id="btn-reset" data-ar="تصفير التقدّم" data-en="Reset progress">تصفير التقدّم</button>
+    </div>
+  </section>
+
+  <!-- ======================= المجموعة ======================= -->
+  <section id="screen-deck" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-nav="menu" data-ar="رجوع" data-en="Back">رجوع</button>
+      <div class="bar-title"><span data-ar="مجموعتي" data-en="My deck">مجموعتي</span> <b id="deck-count">0</b>/80</div>
+      <button class="icon-btn" id="btn-deck-look" data-ar="عرض" data-en="View">عرض</button>
+      <button class="icon-btn" id="btn-deck-save" data-ar="حفظ" data-en="Save">حفظ</button>
+    </header>
+    <div class="deck-tools">
+      <input id="deck-search" class="search" type="search" placeholder="دوّر على كارت بالاسم…">
+      <div class="chips sets" id="deck-sets"></div>
+      <div class="chips" id="deck-chips"></div>
+      <div class="chips types" id="deck-types"></div>
+    </div>
+    <div class="deck-grid" id="deck-grid"></div>
+    <div class="deck-actions">
+      <button class="btn small" id="btn-deck-auto" data-ar="توليد تلقائي" data-en="Auto deck">توليد تلقائي</button>
+      <button class="btn small ghost" id="btn-deck-clear" data-ar="تفريغ" data-en="Clear">تفريغ</button>
+    </div>
+    <div class="pause-sheet" id="clear-sheet">
+      <div class="pause-card">
+        <div class="pause-title">تفريغ المجموعة؟</div>
+        <div class="wd-note">هتتشال كل الكروت من المجموعة وترجع تختار من الأول.</div>
+        <button class="btn primary" id="clear-no">لأ، سيبها</button>
+        <button class="btn ghost danger" id="clear-yes">أيوه، فرّغ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= محرر الكروت ======================= -->
+  <section id="screen-avatar" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-nav="menu" data-ar="رجوع" data-en="Back">رجوع</button>
+      <div class="bar-title" data-ar="اختر شخصيتك" data-en="Pick your character">اختر شخصيتك</div>
+    </header>
+    <div class="av-wrap">
+      <div class="av-stage">
+        <div class="av-frame" id="av-preview"></div>
+        <div class="av-name" id="av-name"></div>
+        <div class="av-status" id="av-status"></div>
+      </div>
+      <label class="av-namefield" for="av-playername">
+        <span class="av-namefield-lb" data-ar="اسم اللاعب" data-en="Player name">اسم اللاعب</span>
+        <input id="av-playername" type="text" maxlength="16" autocomplete="off" spellcheck="false"
+               placeholder="أنت" data-ar-ph="أنت" data-en-ph="You">
+      </label>
+      <button class="av-origin" id="av-origin">
+        <img class="av-origin-thumb" src="img/you-base.webp" alt="">
+        <span class="av-origin-txt">
+          <b data-ar="شخصيتك الأصلية" data-en="Your original character">شخصيتك الأصلية</b>
+          <i id="av-origin-tag"></i>
+        </span>
+      </button>
+      <div class="av-gender" id="av-gender">
+        <button class="av-gbtn on" data-g="m" data-ar="ولد" data-en="Boys">ولد</button>
+        <button class="av-gbtn" data-g="f" data-ar="بنت" data-en="Girls">بنت</button>
+      </div>
+      <div class="av-pick" id="av-pick"></div>
+    </div>
+  </section>
+
+  <!-- ======================= المباراة ======================= -->
+  <section id="screen-game" class="screen game">
+    <img id="board-img" src="img/board/duel-board.webp" alt="" aria-hidden="true">
+
+    <div class="pause-sheet" id="pause-sheet">
+      <div class="pause-card">
+        <div class="pause-title">اللعبة واقفة</div>
+        <button class="btn primary" id="pause-resume">استكمال</button>
+        <button class="btn" id="pause-sound">الصوت</button>
+        <button class="btn danger" id="pause-quit">انسحاب من المبارزة</button>
+        <button class="btn ghost" id="pause-menu">القائمة الرئيسية</button>
+      </div>
+    </div>
+    <div class="pause-sheet" id="wd-sheet">
+      <div class="pause-card">
+        <div class="pause-title">تتأكد من الانسحاب؟</div>
+        <div class="wd-note">المبارزة هتتسجل هزيمة والسلسلة ترجع صفر.</div>
+        <button class="btn primary" id="wd-no">لأ، كمل اللعب</button>
+        <button class="btn ghost danger" id="wd-yes">أيوه، انسحب</button>
+      </div>
+    </div>
+
+    <div class="foe-intro" id="foe-intro">
+      <div class="fi-card">
+        <img class="fi-art" id="fi-art" alt="">
+        <div class="fi-head">
+          <b class="fi-name" id="fi-name"></b>
+          <span class="fi-title" id="fi-title"></span>
+        </div>
+        <p class="fi-line" id="fi-line"></p>
+        <button class="btn primary" id="fi-start">ابدأ المبارزة</button>
+      </div>
+    </div>
+    <div class="foe-say" id="foe-say"></div>
+
+    <!-- شريط الخصم: شكله واسمه ونقاطه وكومته -->
+    <div class="lifebar foe" id="bar-p2">
+      <span class="lb-face" id="hero-p2"></span>
+      <span class="lb-id">
+        <b class="lb-name" id="foe-name" data-ar="الخصم" data-en="Enemy">الخصم</b>
+        <span class="lb-diff" id="foe-diff">متوسط</span>
+      </span>
+      <span class="lb-track" id="lp-p2"><i class="lb-fill" id="lp-fill-p2"></i><b class="lb-num" id="hp-p2">8000</b></span>
+      <span class="lb-meta">
+        <span class="lb-chip"><span data-ar="كومة" data-en="Deck">كومة</span> <b id="deck-p2">25</b></span>
+        <span class="lb-chip"><span data-ar="مقبرة" data-en="Grave">مقبرة</span> <b id="grave-p2">0</b></span>
+        <span class="lb-chip"><span data-ar="إيد" data-en="Hand">إيد</span> <b id="foe-hand">4</b></span>
+      </span>
+    </div>
+
+    <!-- الملعب: أربع صفوف من خمس خانات، والقرص في النص -->
+    <div id="board-wrap"><div class="field" id="field">
+      <div class="build-stamp" id="build-stamp" aria-hidden="true"></div>
+      <div class="field-inner">
+      <!-- his sky, then his plate drawn as it is: no crop of any slot row -->
+      <div id="arena-sky" aria-hidden="true"></div>
+      <img id="arena-plate" alt="" aria-hidden="true">
+      <!-- the deck: the slot grid and the cards lying on it. With his plate the
+           deck carries no transform at all; each slot is mapped onto his own
+           quad, so the cards lie in his perspective and taps land on them. -->
+      <div class="field-deck" id="field-deck">
+        <img class="field-img" src="img/field-win-egypt.webp" alt="">
+        <div class="board-plate" aria-hidden="true"></div>
+        <div class="zones" id="st-p2"></div>
+        <div class="zones" id="mon-p2"></div>
+        <div class="zones" id="mon-p1"></div>
+        <div class="zones" id="st-p1"></div>
+      </div>
+
+      <!-- the graveyards: one quiet tile per player in the strip beside the board -->
+      <div class="grave-zone" id="gy-p2" role="button" tabindex="0" aria-label="مقبرة الخصم">
+        <span class="gy-stack" id="gy-stack-p2"></span>
+        <b class="gy-count" id="gy-count-p2">0</b>
+        <span class="gy-cap" id="gy-cap-p2" data-ar="مقبرة الخصم" data-en="Foe grave">مقبرة الخصم</span>
+      </div>
+      <div class="grave-zone" id="gy-p1" role="button" tabindex="0" aria-label="مقبرتك">
+        <span class="gy-stack" id="gy-stack-p1"></span>
+        <b class="gy-count" id="gy-count-p1">0</b>
+        <span class="gy-cap" id="gy-cap-p1" data-ar="مقبرتك" data-en="Your grave">مقبرتك</span>
+      </div>
+
+
+      <div class="log-panel" id="log-panel">
+        <div class="log-head"><span>سجل اللعب</span><button class="icon-btn small" id="btn-log-close">×</button></div>
+        <div class="log-body" id="log-body"></div>
+      </div>
+
+      <!-- the sword you drag from your monster onto the one it should hit -->
+      <div class="aim-hint" id="aim-hint" data-ar="اسحب السيف على الوحش اللي عايز تضربه" data-en="Drag the sword onto the monster you want to hit">اسحب السيف على الوحش اللي عايز تضربه</div>
+      <div class="atk-sword" id="atk-sword" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="76" height="76">
+          <defs>
+            <linearGradient id="swordBlade" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#8e6a2e"/>
+              <stop offset=".45" stop-color="#f6e3a8"/>
+              <stop offset=".62" stop-color="#fffdf0"/>
+              <stop offset="1" stop-color="#c9a14a"/>
+            </linearGradient>
+            <linearGradient id="swordGrip" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7a4a22"/>
+              <stop offset="1" stop-color="#3a2110"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 2 L38 16 L36 40 L28 40 L26 16 Z" fill="url(#swordBlade)" stroke="#3a2a12" stroke-width="1"/>
+          <rect x="18" y="40" width="28" height="5" rx="2.5" fill="#e3c169" stroke="#3a2a12" stroke-width="1"/>
+          <rect x="29" y="45" width="6" height="12" rx="3" fill="url(#swordGrip)" stroke="#2a1a0c" stroke-width="1"/>
+          <circle cx="32" cy="59" r="4" fill="#e3c169" stroke="#3a2a12" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <!-- the blade drags a soft trail, so the carry reads as one motion -->
+      <div class="atk-sword-trail" id="atk-sword-trail" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="76" height="76">
+          <path d="M32 2 L38 16 L36 40 L28 40 L26 16 Z" fill="#ffd98a"/>
+          <rect x="18" y="40" width="28" height="5" rx="2.5" fill="#ffc25e"/>
+          <rect x="29" y="45" width="6" height="12" rx="3" fill="#e0a95e"/>
+        </svg>
+      </div>
+
+      <!-- لحظة الفوز: الملعب لسه ظاهر والبطاقة الكاسبة كبيرة -->
+      <div id="victory"></div>
+
+      <div class="overlay" id="overlay">
+        <div class="overlay-card">
+          <div class="ov-title" id="ov-title"></div>
+          <div class="ov-stats" id="ov-stats"></div>
+          <div class="ov-sub" id="ov-sub"></div>
+          <div class="ov-actions">
+            <button class="btn primary" id="ov-again">مبارزة تانية</button>
+            <button class="btn" id="ov-next">العوالم</button>
+            <button class="btn ghost" id="ov-menu">القائمة</button>
+          </div>
+        </div>
+      </div>
+
+    </div></div></div><!-- /field-inner, /field, /board-wrap -->
+
+      <!-- turn indicator on the winged-sun band -->
+      <div class="abs" id="medal">
+        <span class="wing-sun" id="medal-wing"></span>
+        <div class="turn-badge">
+          <div id="turn-pill">دورك</div>
+          <div class="turn-num"><span data-ar="الدور" data-en="Turn">الدور</span> <b id="turn-num">1</b>
+            <svg class="turn-hourglass" viewBox="0 0 20 24" aria-hidden="true">
+              <path d="M4 3 H16 L12.5 11 L16 21 H4 L7.5 11 Z"/>
+              <path d="M5.6 5.4 H14.4 M5.6 18.6 H14.4"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- البطاقة اللي اتلعبت أو اتلمست: كبيرة ومقروءة جانب الملعب -->
+      <div id="peek" aria-live="polite"></div>
+
+    <!-- إيدك على أرضية الحجر -->
+    <div id="hand-p1"></div>
+
+    <!-- الشاشة الصغيرة تحت إيدك: الكارت المختار كبير ومقروء -->
+    <div id="hand-preview" aria-live="polite">
+      <img class="pv-face" alt="" draggable="false">
+      <div class="pv-body">
+        <b class="pv-name"></b>
+        <span class="pv-stats"></span>
+        <p class="pv-text"></p>
+      </div>
+      <span class="pv-hint" data-ar="المس كارت في إيدك تقرأه هنا" data-en="Tap a card in your hand to read it here">المس كارت في إيدك تقرأه هنا</span>
+    </div>
+
+    <!-- شريطك: نقاطك وكومتك -->
+    <div class="lifebar mine" id="bar-p1">
+      <span class="lb-face" id="hero-p1"></span>
+      <span class="lb-id"><b class="lb-name" data-ar="أنت" data-en="You">أنت</b></span>
+      <span class="lb-track" id="lp-p1"><i class="lb-fill" id="lp-fill-p1"></i><b class="lb-num" id="hp-p1">8000</b></span>
+      <span class="lb-meta">
+        <span class="lb-chip"><span data-ar="كومة" data-en="Deck">كومة</span> <b id="deck-p1">25</b></span>
+        <span class="lb-chip"><span data-ar="مقبرة" data-en="Grave">مقبرة</span> <b id="grave-p1">0</b></span>
+      </span>
+    </div>
+
+    <!-- شريط واحد فيه كل الزراير: سؤال اللعبة، المرحلة، وبعدها الأربعة -->
+    <div id="controls">
+      <div id="prompt" class="prompt"></div>
+      <div id="phase-bar"></div>
+      <div class="ctl-row">
+        <button class="ctl turn-key advance" id="btn-battle" data-ar="القتال" data-en="Battle" title="القتال">القتال</button>
+        <button class="ctl turn-key advance" id="btn-phase" data-ar="التالى" data-en="Next" title="التالي">التالى</button>
+        <button class="ctl primary turn-key" id="btn-end" data-ar="إنهاء الدور" data-en="End turn" title="إنهاء الدور">إنهاء الدور</button>
+        <button class="ctl" id="btn-log" data-ar="سجل" data-en="Log">سجل</button>
+        <button class="ctl" id="btn-deck-look-game" data-ar="كروتي" data-en="Cards">كروتي</button>
+        <button class="ctl" id="btn-arena" data-ar="الملعب" data-en="Arena">الملعب</button>
+        <button class="ctl icon" id="btn-pause" aria-label="menu">☰</button>
+      </div>
+    </div>
+
+    <!-- الكارت على الشاشة كلها: دوس على أي كارت يفتح هنا -->
+    <div id="zoom" class="zoom">
+      <div class="zoom-sheet">
+        <button class="zoom-x" id="zoom-x" aria-label="قفل">×</button>
+        <div class="zoom-card" id="zoom-card"></div>
+        <div class="zoom-hint" id="zoom-hint"></div>
+        <div class="zoom-acts" id="zoom-acts"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- the saved deck, read-only: outside #app so it can cover the whole screen -->
+<div class="deck-view" id="grave-view">
+  <div class="dv-head">
+    <span class="dv-title" id="gv-title" data-ar="مقبرة" data-en="Graveyard">مقبرة</span>
+    <span class="dv-src" id="gv-count">0</span>
+    <button class="icon-btn small" id="btn-gv-close">×</button>
+  </div>
+  <div class="dv-sum" id="gv-sum"></div>
+  <div class="deck-grid dv-grid" id="gv-grid"></div>
+  <div class="dv-stamp" id="gv-stamp"></div>
+</div>
+
+<div class="deck-view" id="deck-view">
+  <div class="dv-head">
+    <span class="dv-title" data-ar="مجموعتي" data-en="My deck">مجموعتي</span>
+    <span class="dv-src" id="dv-src"></span>
+    <button class="icon-btn small" id="btn-dv-close">×</button>
+  </div>
+  <div class="dv-sum" id="dv-sum"></div>
+  <div class="deck-grid dv-grid" id="dv-grid"></div>
+  <div class="dv-stamp" id="dv-stamp"></div>
+</div>
+
+<script src="js/build.js"></script>
+<script src="js/cards.data.js"></script>
+<script src="js/foes.data.js"></script>
+<script src="js/you.data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/art.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/avatar-presets.js"></script>
+<script src="js/avatar-picker.js"></script>
+<script src="js/arena-quads.js"></script>
+<script src="js/ui.js"></script>
+  <script src="js/board916.js"></script>
+  <script src="js/facefit.js"></script>
+  <script src="js/foe-face-extra.js"></script>
+</body>
+</html>

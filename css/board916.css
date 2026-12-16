@@ -1,0 +1,3208 @@
+/* =========================================================================
+   PORTRAIT 9:16 BOARD — his final board, his layout, portrait only.
+   Loaded last, after hisboard.css. Everything here is scoped to
+   html[data-p916="on"], which board916.js sets only when the screen is
+   taller than it is wide. The landscape layer in hisboard.css stays in the
+   file as reference and never applies.
+
+   Every number is a design pixel of a 1080x1620 stage, multiplied by --u
+   (set by board916.js), so the whole board scales with the phone and no
+   element is ever stretched on its own. --ox/--oy are the stage's offset
+   inside the viewport.
+
+   The upper painting is split into six independent art layers. The
+   hand strip and lower HUD remain separate images; live slots sit above them.
+   ========================================================================= */
+
+html[data-p916="on"],
+html[data-p916="on"] body {
+  background: #05030c;
+  margin: 0;
+  overflow: hidden;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) {
+  position: fixed; inset: 0; overflow: hidden;
+  background: #05030c;
+}
+
+/* ---------------------------- the plate ---------------------------- */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .b916-art-layer,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-tail,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-hud {
+  position: fixed; display: block; pointer-events: none; z-index: 0;
+  width: calc(1080 * var(--u)); height: auto;
+  left: var(--ox);
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-top { top: var(--oy); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-opponent-monsters { top: calc(var(--oy) + 228.9 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-opponent-spells { top: calc(var(--oy) + 493.6 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-center-divider { top: calc(var(--oy) + 748.8 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-player-monsters { top: calc(var(--oy) + 768.9 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-player-spells { top: calc(var(--oy) + 1065.2 * var(--u)); }
+/* the painting's bottom edge, carried down to the foot of the screen: the
+   source is the painting's own last rows, so its first row is the painting's
+   last row and the join cannot show a line */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-tail {
+  top: calc(var(--oy) + 1341.6 * var(--u));
+  height: calc(100vh - (var(--oy) + 1341.6 * var(--u)));
+  object-fit: fill;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-hud { top: var(--hud-top); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-tailfade {
+  position: fixed; display: block; pointer-events: none; z-index: 0;
+  left: var(--ox); width: calc(1080 * var(--u));
+  top: calc(var(--oy) + 1341.6 * var(--u));
+  height: calc(100vh - (var(--oy) + 1341.6 * var(--u)));
+  background: linear-gradient(180deg,
+    rgba(36, 15, 56, .92) 0,
+    #240f38 calc(10 * var(--u)),
+    #240f38 100%);
+}
+
+/* ---------------------------- the field ---------------------------- */
+/* four rows of five, all twenty cells identical, 2:3, equal gaps.
+   cell 160.3 x 240.5 at 1080 wide, gap 29.1, block 917.9 wide at x 82.3 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones {
+  position: fixed !important;
+  /* the field is drawn at 86 percent of the old cell so the empty wells stop
+     dominating the screen, and the whole block is centred: the cards keep their
+     2:3 and the arena reads as one compact block near the hand */
+  left: calc(var(--ox) + 146.3 * var(--u)) !important;
+  width: calc(789.4 * var(--u)) !important;
+  height: calc(206.8 * var(--u)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: calc(25 * var(--u)) !important;
+  padding: 0 !important; margin: 0 !important;
+  background: none !important; border: 0 !important;
+  transform: none !important;
+  z-index: 3;
+}
+html[data-p916="on"] #st-p2 { top: calc(var(--oy) + 330 * var(--u)) !important; }
+html[data-p916="on"] #mon-p2 { top: calc(var(--oy) + 547 * var(--u)) !important; }
+html[data-p916="on"] #mon-p1 { top: calc(var(--oy) + 870 * var(--u)) !important; }
+html[data-p916="on"] #st-p1 { top: calc(var(--oy) + 1087 * var(--u)) !important; }
+
+/* the slot is the cell: no transform of any kind, the card fills it exactly */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .slot,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones > * {
+  position: relative !important;
+  width: 100% !important; height: 100% !important;
+  transform: none !important;
+  border-radius: calc(7 * var(--u));
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .setcard,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+
+/* ------------------------- the card face ------------------------- */
+/* name band on top, art in the middle, ATK/DEF on the bottom. The text box
+   stays out of the way on the board and only opens in the lifted card. */
+html[data-p916="on"] .card,
+html[data-p916="on"] .minion {
+  container-type: size;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden;
+  border-radius: calc(7 * var(--u));
+  border: calc(1.6 * var(--u)) solid #e3c169;
+  background: linear-gradient(180deg, #1b2440, #0a1020);
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .65);
+  padding: 0 !important;
+}
+html[data-p916="on"] .card .c-band,
+html[data-p916="on"] .minion .c-band {
+  order: 1; flex: 0 0 auto; height: 14cqh;
+  display: flex !important; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #3d2c12, #1a1108) !important;
+  border-bottom: calc(1 * var(--u)) solid rgba(227, 193, 105, .5);
+  padding: 0 2cqw !important;
+}
+html[data-p916="on"] .card .c-name,
+html[data-p916="on"] .minion .c-name {
+  font: 800 10.5cqw/1.05 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #f6e3b6 !important; background: none !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-align: center; text-shadow: 0 1px 2px #000;
+  position: static !important; inset: auto !important;
+  width: 100%; padding: 0 !important; margin: 0 !important;
+}
+html[data-p916="on"] .card .c-art,
+html[data-p916="on"] .minion .c-art {
+  order: 2; flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden;
+  background: #0a0d16;
+}
+html[data-p916="on"] .card .c-art img,
+html[data-p916="on"] .card .c-art .ca-img,
+html[data-p916="on"] .minion .c-art img,
+html[data-p916="on"] .minion .c-art .ca-img {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+}
+html[data-p916="on"] .card .c-text,
+html[data-p916="on"] .minion .c-text { display: none !important; }
+html[data-p916="on"] .card .c-stats,
+html[data-p916="on"] .minion .c-stats {
+  order: 4; flex: 0 0 auto; height: 12cqh;
+  display: flex !important; align-items: center; justify-content: space-between;
+  padding: 0 3cqw !important;
+  background: linear-gradient(180deg, #241708, #140d05) !important;
+  border-top: calc(1 * var(--u)) solid rgba(227, 193, 105, .5);
+  font: 800 11cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #ffd9a0 !important;
+  position: static !important; inset: auto !important;
+  height: 12cqh !important; min-height: 0 !important;
+}
+html[data-p916="on"] .card .c-stats .c-atk,
+html[data-p916="on"] .minion .c-stats .c-atk { color: #ffd9a0 !important; }
+html[data-p916="on"] .card .c-stats .c-hp,
+html[data-p916="on"] .minion .c-stats .c-hp { color: #ffb3a8 !important; }
+html[data-p916="on"] .card .c-stats svg,
+html[data-p916="on"] .minion .c-stats svg {
+  width: 8cqw !important; height: 8cqw !important; vertical-align: -1cqh;
+}
+html[data-p916="on"] .card .c-meta,
+html[data-p916="on"] .minion .c-meta,
+html[data-p916="on"] .card .c-gem,
+html[data-p916="on"] .minion .c-gem,
+html[data-p916="on"] .card .c-lvl,
+html[data-p916="on"] .minion .c-lvl { display: none !important; }
+html[data-p916="on"] .card .c-cost,
+html[data-p916="on"] .minion .c-cost {
+  position: absolute !important; top: 0; inset-inline-end: 0;
+  z-index: 5; display: grid; place-items: center;
+  width: 15cqw; height: 15cqw; border-radius: 50%;
+  font: 800 8.5cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #2a1604 !important;
+  background: linear-gradient(180deg, #fbeebc, #cfa64a);
+  border: calc(1 * var(--u)) solid rgba(255, 255, 255, .6);
+}
+
+/* ---------------------- the opponent hand strip ---------------------- */
+/* card backs only, small, above the header */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  position: fixed; z-index: 4;
+  left: calc(var(--ox) + 63.3 * var(--u));
+  top: calc(var(--oy) + var(--topshift, 0px) + 21.1 * var(--u));
+  width: calc(949.2 * var(--u));
+  height: calc(68.6 * var(--u));
+  display: flex; align-items: center; justify-content: center;
+  gap: calc(9 * var(--u));
+  pointer-events: none;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(43 * var(--u)); height: calc(64.5 * var(--u));
+  border-radius: calc(5 * var(--u));
+  border: calc(1.4 * var(--u)) solid #8a6a2c;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(120, 200, 255, .35), transparent 62%),
+    linear-gradient(180deg, #1a2340, #0a0f1c);
+  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .6);
+}
+
+/* ------------------------- header: opponent ------------------------- */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 {
+  position: fixed !important; z-index: 4;
+  left: calc(var(--ox) + 34.8 * var(--u));
+  top: calc(var(--oy) + var(--topshift, 0px) + 92.8 * var(--u));
+  width: calc(980 * var(--u)); height: calc(109.7 * var(--u));
+  display: block !important; background: none !important; border: 0 !important;
+  box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-face,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-face {
+  position: absolute; inset: 0 auto auto 0;
+  width: calc(125.5 * var(--u)); height: calc(109.7 * var(--u));
+  border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 42% 38%, #2c6fb8, #0a1b3a 70%);
+  border: calc(2 * var(--u)) solid rgba(227, 193, 105, .55);
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-face img,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-face img {
+  width: 100% !important; height: 100% !important; object-fit: cover !important;
+}
+/* the HP bar sits in his painted bar, which the plate keeps as an empty well */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-track {
+  position: absolute; display: block !important;
+  left: calc(154.0 * var(--u) - 34.8 * var(--u));
+  top: calc(110.7 * var(--u) - 92.8 * var(--u));
+  width: calc(210.9 * var(--u)); height: calc(45.4 * var(--u));
+  background: none !important; border: 0 !important; border-radius: calc(8 * var(--u));
+  overflow: hidden;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-fill,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-fill {
+  position: absolute; inset: 0 auto 0 0; display: block;
+  background: linear-gradient(180deg, #ff6f8a, #a3122f);
+  box-shadow: inset 0 0 calc(6 * var(--u)) rgba(255, 210, 220, .5);
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-num {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: flex-end; padding-inline-end: calc(7 * var(--u));
+  font: 800 calc(25 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff !important; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .9);
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-id {
+  position: absolute; display: block !important;
+  left: calc(158 * var(--u) - 34.8 * var(--u));
+  top: calc(88 * var(--u) - 92.8 * var(--u));
+  width: calc(240 * var(--u)); height: calc(22 * var(--u));
+  text-align: start;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-name,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-name {
+  font: 700 calc(17 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #f2dcae !important; text-shadow: 0 1px 3px #000;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-diff,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 .lb-meta { display: none !important; }
+
+/* ------------------------- header: opponent grave ------------------------- */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 {
+  position: fixed !important; z-index: 5;
+  left: calc(var(--ox) + 909.1 * var(--u));
+  /* at 5:8 the stage offset pushes this tile above the viewport, so it is held
+     at least a few units inside the top edge instead of being clipped */
+  top: max(calc(var(--oy) + 90.7 * var(--u)), calc(6 * var(--u)));
+  width: calc(105.5 * var(--u)); height: calc(111.8 * var(--u));
+  display: block !important; background: none !important; border: 0 !important;
+  padding: 0 !important; margin: 0 !important; transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 {
+  position: fixed !important; z-index: 5;
+  left: calc(var(--ox) + 907.0 * var(--u));
+  top: calc(var(--oy) + 1782.9 * var(--u));
+  width: calc(107.6 * var(--u)); height: calc(109.7 * var(--u));
+  display: block !important; background: none !important; border: 0 !important;
+  padding: 0 !important; margin: 0 !important; transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-cap,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 .gy-cap,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-stack,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 .gy-stack { display: none !important; }
+/* the empty-zone glyph sits centred in its zone, not half behind the slot's
+   top edge: faint is right, but it has to read as the zone's mark */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .slot .zone-svg {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 34% !important;
+  height: auto !important;
+  transform: translate(-50%, -50%) !important;
+  opacity: .16 !important;
+  pointer-events: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-count::before,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 .gy-count::before {
+  content: "المقبرة";
+  display: block;
+  font: 700 calc(10 * var(--u))/1.15 "Noto Kufi Arabic", system-ui, sans-serif;
+  color: #cbb07a;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px #000;
+  opacity: .95;
+}
+/* the foe's grave sits against the frame's corner, so its label and count are
+   lifted into the tile's clear panel instead of crossing the gold band */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-count {
+  /* the foe's grave carries the number only, on its own dark disc: the disc is
+     the guarantee that the numeral is legible whatever the tile or the board
+     behind it is doing, at any ratio */
+  /* the tile's own top-left corner: measured darkest at both ratios (14 at
+     9:16, 81 at 5:8 on a 0-255 scale, against 53/83 bottom-left and 52/130
+     bottom-right), so it is the same corner on every phone. */
+  top: 8% !important; bottom: auto !important;
+  left: 8% !important; right: auto !important;
+  width: calc(26 * var(--u)) !important;
+  height: calc(26 * var(--u)) !important;
+  box-sizing: border-box !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 38%, rgba(28, 16, 44, .96), rgba(8, 5, 14, .98)) !important;
+  border: calc(1 * var(--u)) solid rgba(203, 176, 122, .85) !important;
+  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .8) !important;
+  font-size: calc(11 * var(--u)) !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-count::before {
+  content: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-count,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 .gy-count {
+  position: absolute; inset: auto 0 6% 0; display: block;
+  text-align: center;
+  font: 800 calc(22 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #ffe9b8 !important; text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+
+/* ---------------------------- the hand ---------------------------- */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  position: fixed !important; z-index: 6;
+  left: var(--ox); top: calc(var(--oy) + 1341.6 * var(--u));
+  width: calc(1080 * var(--u)); height: calc(424.4 * var(--u));
+  display: flex !important; align-items: center; justify-content: center;
+  gap: 0 !important; padding: 0 !important; margin: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  transform: none !important; overflow: visible !important;
+}
+html[data-p916="on"] #hand-p1::before {
+  content: ""; position: absolute; inset: calc(14 * var(--u)) calc(26 * var(--u));
+  z-index: -1; pointer-events: none;
+  border: calc(34 * var(--u)) solid transparent;
+  border-image: url(../img/board916/strip.webp) 32 44 32 44 fill stretch;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  flex: 0 0 auto;
+  width: calc(226 * var(--u)); height: calc(339 * var(--u));
+  margin: 0 0 0 calc(-27 * var(--u));
+  transition: transform .12s ease;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:first-child { margin-inline-start: 0; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card.playable { box-shadow: 0 0 0 calc(2 * var(--u)) #ffd77a, 0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(255, 190, 90, .45); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card.selected { box-shadow: 0 0 0 calc(3 * var(--u)) #ffe9a8, 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(255, 200, 90, .6); }
+
+/* ---------------------------- the HUD ---------------------------- */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 {
+  position: fixed !important; z-index: 4;
+  left: calc(var(--ox) + 31.6 * var(--u));
+  top: calc(var(--oy) + 1797.6 * var(--u));
+  width: calc(560 * var(--u)); height: calc(88.6 * var(--u));
+  display: block !important; background: none !important; border: 0 !important;
+  box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-face {
+  width: calc(128.7 * var(--u)); height: calc(88.6 * var(--u));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-id {
+  position: absolute; display: block !important;
+  left: calc(210.9 * var(--u) - 31.6 * var(--u));
+  top: calc(1806.1 * var(--u) - 1797.6 * var(--u));
+  width: calc(202.5 * var(--u)); height: calc(35.9 * var(--u));
+  display: flex !important; align-items: center;
+  padding-inline-start: calc(8 * var(--u));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-name {
+  font: 800 calc(20 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #f6e3b6 !important; text-shadow: 0 1px 3px #000;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-track {
+  position: absolute; display: block !important;
+  left: calc(152.9 * var(--u) - 31.6 * var(--u));
+  top: calc(1846.2 * var(--u) - 1797.6 * var(--u));
+  width: calc(179.3 * var(--u)); height: calc(25.3 * var(--u));
+  background: none !important; border: 0 !important;
+  border-radius: calc(6 * var(--u)); overflow: hidden;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-fill {
+  background: linear-gradient(180deg, #6fd7ff, #1466a8);
+  box-shadow: inset 0 0 calc(6 * var(--u)) rgba(200, 240, 255, .5);
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-num {
+  font-size: calc(17 * var(--u)) !important;
+  padding-inline-end: calc(5 * var(--u));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 .lb-meta { display: none !important; }
+
+/* three buttons on one line, in his three painted button wells */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls {
+  position: fixed !important; inset: auto !important; z-index: 7;
+  left: var(--ox); top: calc(var(--oy) + 1818.7 * var(--u));
+  width: calc(1080 * var(--u)); height: calc(50.6 * var(--u));
+  display: block !important; background: none !important; border: 0 !important;
+  box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #prompt,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #phase-bar { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls .ctl-row {
+  display: block !important; position: static !important;
+  margin: 0 !important; padding: 0 !important;
+}
+/* The three painted wells run left-to-right: Battle, Next, End turn. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-log,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-deck-look-game,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-arena,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-pause { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls .ctl {
+  position: absolute; top: 0;
+  width: calc(103.4 * var(--u)); height: calc(50.6 * var(--u));
+  display: grid !important; place-items: center;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  font: 800 calc(17 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff !important; text-shadow: 0 1px 3px #000;
+  padding: 0 !important; margin: 0 !important; transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-battle { left: calc(554.8 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-phase { left: calc(680.3 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-end { left: calc(803.7 * var(--u)); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls .ctl.off { opacity: .38; }
+
+/* ---------------------- things portrait does not use ---------------------- */
+html[data-p916="on"] #panel-card,
+html[data-p916="on"] #medal,
+html[data-p916="on"] #log-panel,
+html[data-p916="on"] #build-stamp,
+html[data-p916="on"] #board-img,
+html[data-p916="on"] #arena-plate,
+html[data-p916="on"] #arena-sky,
+html[data-p916="on"] .board-plate,
+html[data-p916="on"] .field-img,
+html[data-p916="on"] #zoom { display: none !important; }
+
+/* ---------------------- the lifted card ---------------------- */
+/* one card at a time, up over the board at 360x540 so its own text box reads.
+   Nothing else moves and no panel is reserved for it. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift {
+  position: fixed; inset: 0; z-index: 40; display: none;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift.on { display: block !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-scrim {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(4, 6, 16, .55), rgba(2, 3, 8, .82));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card {
+  position: absolute; left: 50%; top: 61%;
+  width: calc(360 * var(--u)); height: calc(540 * var(--u));
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, .75));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .minion {
+  width: 100% !important; height: 100% !important;
+  border-width: calc(2.4 * var(--u));
+  border-radius: calc(10 * var(--u));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-band { height: 9cqh; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-name { font-size: 7.2cqw !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-art { order: 2; flex: 0 0 34cqh; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-text {
+  order: 3; display: block !important; flex: 1 1 auto; min-height: 0;
+  margin: 0 !important; padding: 2.4cqw 4cqw !important;
+  background: linear-gradient(180deg, #120e08, #0a0806) !important;
+  border-top: calc(1 * var(--u)) solid rgba(227, 193, 105, .35);
+  font: 500 6.7cqw/1.32 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #efe3c8 !important; text-align: center;
+  overflow: hidden;
+  position: static !important; inset: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-stats { order: 4; height: 10cqh; font-size: 9cqw !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-meta {
+  order: 5; display: flex !important; flex: 0 0 auto;
+  align-items: center; justify-content: center; gap: 1.5cqw;
+  height: 5.5cqh; background: #0a0806;
+  font: 700 4.6cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #b9a582 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-meta .c-dot { opacity: .5; }
+
+
+/* ------------------- hard placement overrides -------------------
+   field.css places these with two-id rules and its own transforms, and a
+   transformed ancestor would make position:fixed resolve against that
+   ancestor instead of the screen. Both are cleared here so every band and
+   every card lands on the stage coordinates above. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #board-wrap,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .field,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .field-inner,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .field-deck,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones {
+  transform: none !important;
+  filter: none !important;
+  perspective: none !important;
+  contain: none !important;
+  will-change: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  position: fixed !important;
+  left: var(--ox) !important;
+  top: calc(var(--oy) + 1341.6 * var(--u)) !important;
+  width: calc(1080 * var(--u)) !important;
+  height: var(--hand-h) !important;
+  min-height: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 6 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls {
+  position: fixed !important;
+  left: var(--ox) !important;
+  top: calc(var(--hud-top) + 52.7 * var(--u)) !important;
+  right: auto !important; bottom: auto !important;
+  width: calc(1080 * var(--u)) !important;
+  height: calc(50.6 * var(--u)) !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 7 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls .ctl {
+  position: absolute !important;
+  top: 0 !important;
+  width: calc(103.4 * var(--u)) !important;
+  height: calc(50.6 * var(--u)) !important;
+  display: grid !important;
+  place-items: center !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font: 800 calc(17 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff !important;
+  text-shadow: 0 1px 3px #000 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-battle { left: calc(var(--ox) + 554.8 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-phase { left: calc(var(--ox) + 680.3 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-end { left: calc(var(--ox) + 803.7 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 {
+  transform: none !important;
+  inset: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p2 {
+  position: fixed !important;
+  left: calc(var(--ox) + 34.8 * var(--u)) !important;
+  top: calc(var(--oy) + var(--topshift, 0px) + 92.8 * var(--u)) !important;
+  width: calc(980 * var(--u)) !important;
+  height: calc(109.7 * var(--u)) !important;
+  z-index: 4 !important;
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #bar-p1 {
+  position: fixed !important;
+  left: calc(var(--ox) + 31.6 * var(--u)) !important;
+  top: calc(var(--hud-top) + 31.6 * var(--u)) !important;
+  width: calc(560 * var(--u)) !important;
+  height: calc(88.6 * var(--u)) !important;
+  z-index: 4 !important;
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 {
+  position: fixed !important;
+  left: calc(var(--ox) + 909.1 * var(--u)) !important;
+  top: calc(var(--oy) + var(--topshift, 0px) + 90.7 * var(--u)) !important;
+  width: calc(105.5 * var(--u)) !important;
+  height: calc(111.8 * var(--u)) !important;
+  z-index: 5 !important;
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p1 {
+  position: fixed !important;
+  left: calc(var(--ox) + 907.0 * var(--u)) !important;
+  top: calc(var(--hud-top) + 16.9 * var(--u)) !important;
+  width: calc(107.6 * var(--u)) !important;
+  height: calc(109.7 * var(--u)) !important;
+  z-index: 5 !important;
+  display: block !important;
+}
+
+/* the four rows, placed on the stage */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 { top: calc(var(--oy) + 330 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 { top: calc(var(--oy) + 547 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 { top: calc(var(--oy) + 870 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 { top: calc(var(--oy) + 1087 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones {
+  left: calc(var(--ox) + 82.3 * var(--u)) !important;
+  width: calc(917.9 * var(--u)) !important;
+  height: calc(240.5 * var(--u)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: calc(29.1 * var(--u)) !important;
+  right: auto !important;
+  bottom: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  z-index: 3 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones > * {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  transform: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .setcard,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+/* the hand: cards at 226x339, 27 overlapping, five fit inside 1080 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  flex: 0 0 auto !important;
+  width: calc(226 * var(--u)) !important;
+  height: calc(339 * var(--u)) !important;
+  margin: 0 0 0 calc(-27 * var(--u)) !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:first-child {
+  margin-inline-start: 0 !important;
+}
+
+/* a spell or trap has no painting: its element glyph sits small on a dark
+   field instead of filling the art box as a huge oval */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-art {
+  background: radial-gradient(circle at 50% 45%, #1a2233, #070a12 78%) !important;
+  display: flex; align-items: center; justify-content: center;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-art > svg,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-art > svg {
+  position: static !important;
+  width: 62% !important; height: 62% !important;
+  margin: auto !important;
+}
+
+/* ============================ card face, final ============================
+   field.css styles the old face with two-id rules; these are the portrait
+   face, written with the same weight so nothing leaks through: name band on
+   top, the painting filling the middle, ATK/DEF on the bottom, and the
+   description only in the lifted card. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: calc(7 * var(--u)) !important;
+  border: calc(1.6 * var(--u)) solid #e3c169 !important;
+  background: linear-gradient(180deg, #1b2440, #0a1020) !important;
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .65) !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-band,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-band {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  height: 13cqh !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 2cqw !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, #3d2c12, #1a1108) !important;
+  border: 0 !important;
+  border-bottom: calc(1 * var(--u)) solid rgba(227, 193, 105, .5) !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-name,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-name {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  font: 800 10.5cqw/1.06 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #f6e3b6 !important;
+  text-align: center !important;
+  text-shadow: 0 1px 2px #000 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  height: auto !important;
+  line-height: 1.06 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-art {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  position: relative !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #0a0d16 !important;
+  inset: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-art > * {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-lvl,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-lvl { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats {
+  order: 4 !important;
+  flex: 0 0 auto !important;
+  height: 11cqh !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 3cqw !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, #241708, #140d05) !important;
+  border: 0 !important;
+  border-top: calc(1 * var(--u)) solid rgba(227, 193, 105, .5) !important;
+  position: static !important;
+  inset: auto !important;
+  font: 800 10cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #ffd9a0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-atk { color: #ffd9a0 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-hp { color: #ffb3a8 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats svg,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats svg {
+  width: 7cqw !important; height: 7cqw !important;
+  position: static !important; display: inline-block !important;
+  vertical-align: middle !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-cost,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-cost {
+  position: absolute !important;
+  top: calc(1 * var(--u)) !important;
+  inset-inline-end: calc(1 * var(--u)) !important;
+  inset-inline-start: auto !important;
+  z-index: 5 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 14cqw !important; height: 14cqw !important;
+  border-radius: 50% !important;
+  font: 800 8cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #2a1604 !important;
+  background: linear-gradient(180deg, #fbeebc, #cfa64a) !important;
+  border: calc(1 * var(--u)) solid rgba(255, 255, 255, .6) !important;
+}
+/* the lifted card keeps its text box: that is the whole point of lifting it */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-text {
+  display: block !important;
+  order: 3 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 2.2cqw 3.6cqw !important;
+  background: linear-gradient(180deg, #14100a, #0a0806) !important;
+  border: 0 !important;
+  border-top: calc(1 * var(--u)) solid rgba(227, 193, 105, .35) !important;
+  font: 500 6.6cqw/1.32 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #efe3c8 !important;
+  text-align: center !important;
+  overflow: hidden !important;
+  position: static !important;
+  inset: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-meta {
+  display: flex !important;
+  order: 5 !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1.4cqw !important;
+  height: 5cqh !important;
+  background: #0a0806 !important;
+  font: 700 4.4cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #b9a582 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-art { flex: 0 0 33cqh !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-band { height: 8.5cqh !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-name { font-size: 7cqw !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-stats { height: 9cqh !important; font-size: 8.6cqw !important; }
+
+/* ATK/DEF live in the bottom band, not floating over the painting: the old
+   face pinned them to the card as absolute plates */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats > * {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 1.4cqw !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 10cqw !important;
+  line-height: 1 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .num {
+  font-size: 10cqw !important;
+  position: static !important;
+  inset: auto !important;
+}
+
+/* ---------------------- hand band and foe strip, tightened ---------------------- */
+/* his hand frame, drawn as a nine-slice with a heavier cap so the band reads as
+   a framed panel, plus his own purple interior underneath it */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1::before {
+  inset: calc(10 * var(--u)) calc(22 * var(--u)) !important;
+  border-width: calc(44 * var(--u)) !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-image: url(../img/board916/strip.webp) 34 48 34 48 fill stretch !important;
+  border-radius: calc(16 * var(--u));
+  background: linear-gradient(180deg, #2a1140, #170a26 60%, #120820);
+  box-shadow: inset 0 0 calc(26 * var(--u)) rgba(120, 60, 190, .35);
+}
+/* the opponent's strip: his card back, cropped to the middle of the 2:3 box */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(30 * var(--u)) !important;
+  height: calc(45 * var(--u)) !important;
+  border-radius: calc(3 * var(--u)) !important;
+  border: 0 !important;
+  background: url(../img/cardframes/back.webp) center center / cover no-repeat !important;
+  box-shadow: 0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .75) !important;
+}
+/* numbers and their icons only: no English label on an Arabic card */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-atk::before,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-hp::before,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-atk::before,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-hp::before { content: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-hp { font-size: 0 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-atk .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats .c-hp .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-atk .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats .c-hp .num { font-size: 10cqw !important; }
+/* the scrim keeps the board readable behind the lifted card */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-scrim {
+  background: radial-gradient(circle at 50% 46%, rgba(4, 6, 16, .35), rgba(2, 3, 8, .62)) !important;
+}
+
+/* the hand: 200x300 cards, 25 overlapping, so his frame's top and bottom caps
+   stay visible above and below them */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(200 * var(--u)) !important;
+  height: calc(300 * var(--u)) !important;
+  margin: 0 0 0 calc(-25 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1::before {
+  inset: calc(8 * var(--u)) calc(22 * var(--u)) !important;
+  border-width: calc(40 * var(--u)) !important;
+}
+
+/* the hand cards sit clear of the frame's top cap */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(196 * var(--u)) !important;
+  height: calc(294 * var(--u)) !important;
+  margin: 0 0 0 calc(-22 * var(--u)) !important;
+}
+/* a spell's kind tag has no place in the lifted face */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-kindtag,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .c-stats svg { display: none !important; }
+
+/* the hand frame: his border slices only, no stretched interior art, with our
+   own gradient behind the cards so a tall band never smears his painting */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1::before {
+  border-image: url(../img/board916/strip.webp) 26 46 26 46 stretch !important;
+  border-width: calc(30 * var(--u)) !important;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(120, 60, 190, .30), transparent 62%),
+    linear-gradient(180deg, #240f38, #150a24 55%, #100719) !important;
+  box-shadow: inset 0 0 calc(30 * var(--u)) rgba(90, 40, 150, .45), 0 0 calc(16 * var(--u)) rgba(0, 0, 0, .5) !important;
+}
+
+/* ======================= his card frames: spell and trap =======================
+   His frame is the whole face at 1024x1536, exactly the 2:3 of a cell, so it is
+   drawn as the card's own background and nothing is squeezed. The live parts sit
+   in his painted windows: the name in his name bar, our art in his art window,
+   the description in his text box (lifted only). The medallion at the top left
+   is his, with his book or his trap in it, so the kind line is not drawn at all.
+   Spells and traps have no attack or defence, so there is no stats band. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) {
+  background: url(../img/cardframes/spell.webp) center center / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: calc(4 * var(--u)) !important;
+  box-shadow: 0 calc(2 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, .7) !important;
+  padding: 0 !important;
+  display: block !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) {
+  background-image: url(../img/cardframes/trap.webp) !important;
+}
+/* his name bar: 21%..94.7% across, 4.0%..9.1% down */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-band,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-band {
+  position: absolute !important;
+  left: 21.0% !important; top: 4.0% !important;
+  width: 73.7% !important; height: 5.1% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important;
+  z-index: 3;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-name,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-name {
+  width: 100% !important; height: 100% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font: 800 7cqh/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #eaf2ff !important;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(40, 90, 200, .9) !important;
+  background: none !important; border: 0 !important; padding: 0 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-name { color: #ffe8f6 !important; text-shadow: 0 1px 3px #000, 0 0 8px rgba(200, 40, 140, .9) !important; }
+/* his art window: 4.7%..95.5% across, 13.0%..67.4% down */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-art {
+  position: absolute !important;
+  left: 4.7% !important; top: 13.0% !important;
+  width: 90.8% !important; height: 54.4% !important;
+  border-radius: 3% !important;
+  overflow: hidden !important;
+  background: none !important;
+  z-index: 2;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-art > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-art > * {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+}
+/* no attack, no defence, no kind line, no cost orb */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-stats,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-stats,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-lvl,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-lvl { display: none !important; }
+/* the description, only in the lifted card, inside his text box: 4.9%..95.1% across, 74.6%..94.8% down */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card:is(.spell,.is-spell) .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card:is(.trap,.is-trap) .c-text {
+  display: block !important;
+  position: absolute !important;
+  left: 4.9% !important; top: 74.6% !important;
+  width: 90.2% !important; height: 20.2% !important;
+  margin: 0 !important; padding: 2.2% 3.4% !important;
+  background: none !important; border: 0 !important;
+  font: 500 6.1cqw/1.34 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #eaf2ff !important;
+  text-align: center !important;
+  overflow: hidden !important;
+  z-index: 3;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card:is(.trap,.is-trap) .c-text { color: #ffe8f6 !important; }
+/* the card back he sent, everywhere a card is face down */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card-back-img {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+  border-radius: calc(4 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:has(.card-back-img),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion:has(.card-back-img) {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+/* ================= the card sits inside the painted well =================
+   His wells are 152x228 in the 1024 painting and the cards are 160.3x240.5 at
+   1080, so a card laid at the full cell put its own gold border on the well's
+   bevel and read as cut. The card is now 95 percent of the cell, centred, so
+   every edge of the card, the description box included, is inside the well. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion {
+  width: 95% !important;
+  height: 95% !important;
+  left: 2.5% !important;
+  top: 2.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+}
+/* the hand: width and overlap come from the card count so the overlap can
+   never reach the ATK and DEF plates (they end at 92.4 percent of the card) */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 { --hand-w: 196; --hand-ov: 0; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(var(--hand-w) * var(--u)) !important;
+  height: calc(var(--hand-w) * 1.5 * var(--u)) !important;
+  margin: 0 0 0 calc(-1 * var(--hand-ov) * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:first-child { margin-inline-start: 0 !important; }
+
+/* ================= his monster frames, six elements and fusion =================
+   Composed from the cut layers: his frame PNG (alpha hole at the art window and
+   at the medallion disc), his medallion icon as its own image, our artwork in
+   the window, the name in his name bar, eight star slots in his star bar, and
+   ATK and DEF inside his painted plates. Every box below is a fraction of the
+   1024x1536 frame, measured from his image, so it holds at 160, 196 and 360. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] {
+  background-position: center center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border: 0 !important; padding: 0 !important; margin: 0 !important;
+  display: block !important; position: relative !important;
+  overflow: hidden !important;
+  border-radius: calc(4 * var(--u)) !important;
+  box-shadow: 0 calc(2 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, .7) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fire"]   { background-image: url(../img/cardframes/frame-mon-fire.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="water"]  { background-image: url(../img/cardframes/frame-mon-water.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="light"]  { background-image: url(../img/cardframes/frame-mon-light.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="dark"]   { background-image: url(../img/cardframes/frame-mon-dark.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="earth"]  { background-image: url(../img/cardframes/frame-mon-earth.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="wind"]   { background-image: url(../img/cardframes/frame-mon-wind.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el][data-fusion="1"] { background-image: url(../img/cardframes/frame-mon-fusion.png) !important; }
+/* his medallion icon, cut with its dark ground: centre (128,121), radius 74 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el]::before {
+  content: ""; position: absolute; z-index: 4; pointer-events: none; display: block !important;
+  left: 5.27%; top: 3.06%; width: 14.45%; height: 9.64%;
+  background-position: center center; background-size: 100% 100%; background-repeat: no-repeat;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fire"]::before  { background-image: url(../img/cardframes/icon-fire.png); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="water"]::before { background-image: url(../img/cardframes/icon-water.png); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="light"]::before { background-image: url(../img/cardframes/icon-light.png); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="dark"]::before  { background-image: url(../img/cardframes/icon-dark.png); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="earth"]::before { background-image: url(../img/cardframes/icon-earth.png); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="wind"]::before  { background-image: url(../img/cardframes/icon-wind.png); }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el][data-fusion="1"]::before { background-image: url(../img/cardframes/icon-fusion.png); }
+/* the name, in his bar: x 241..985, y 35..155 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-band {
+  position: absolute !important; z-index: 3;
+  left: 23.54% !important; top: 2.28% !important; width: 72.66% !important; height: 7.81% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-name {
+  width: 100% !important; height: 100% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font: 800 5.6cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff3d6 !important; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .9) !important;
+  background: none !important; border: 0 !important; padding: 0 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important;
+}
+/* the artwork, in his window: x 45..978, y 210..992 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art {
+  position: absolute !important; z-index: 2;
+  left: 4.39% !important; top: 13.67% !important; width: 91.21% !important; height: 50.98% !important;
+  border-radius: 2.5% !important; overflow: hidden !important; background: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art > img.ca-img,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art > svg.art-svg {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important; object-fit: cover !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art > img.ca-img { display: block !important; }
+/* the painting, when there is one, hides the drawn placeholder */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .c-art.has-art > svg.art-svg { display: none !important; }
+/* the small element emblem belongs to the old face; the medallion carries the
+   element now, so it must never be stretched over the painting */
+html[data-p916="on"] .card .c-art > svg.art-emblem { display: none !important; }
+/* ATK and DEF, inside his painted plates: number boxes 274..467 and 751..946, y 1042..1112 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats {
+  position: absolute !important; z-index: 3; inset: 0 !important;
+  display: block !important; width: auto !important; height: auto !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: 0 !important; pointer-events: none;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats > * {
+  position: absolute !important; top: 67.84% !important; height: 4.56% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: 0 !important; width: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats .c-atk { left: 26.76% !important; width: 18.85% !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats .c-hp  { left: 73.34% !important; width: 19.04% !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats svg { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats .num {
+  font: 800 4.2cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff !important; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .85) !important;
+}
+/* the description, only in the lifted card, in his box: x 45..978, y 1146..1461 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-text {
+  display: block !important; position: absolute !important; z-index: 3;
+  left: 4.39% !important; top: 74.61% !important; width: 91.21% !important; height: 20.51% !important;
+  margin: 0 !important; padding: 2.2% 3.4% !important;
+  background: none !important; border: 0 !important;
+  font: 500 6.1cqw/1.34 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #ffe9c0 !important; text-align: center !important; overflow: hidden !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-lvl { display: none !important; }
+
+/* the lifted monster card: the earlier lift rules were written for the old
+   face, so the plate numbers and the kind line are re-asserted here at a
+   higher weight than those, otherwise the old stats band reappears on top */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats {
+  position: absolute !important; inset: 0 !important; display: block !important;
+  width: auto !important; height: auto !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats > * {
+  position: absolute !important; top: 67.84% !important; height: 4.56% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: 0 !important; width: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats .c-atk { left: 26.76% !important; width: 18.85% !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats .c-hp  { left: 73.34% !important; width: 19.04% !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats svg { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats .num {
+  font: 800 4.2cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff !important; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .85) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-lvl { display: none !important; }
+
+/* the hand cards carry the same monster face: the hand's own rules were written
+   for the old face and outrank the generic ones, so they are re-asserted here */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] {
+  background-position: center center !important; background-size: 100% 100% !important;
+  background-repeat: no-repeat !important; border: 0 !important; padding: 0 !important;
+  display: block !important; position: relative !important; overflow: hidden !important;
+  border-radius: calc(4 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el="fire"]   { background-image: url(../img/cardframes/frame-mon-fire.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el="water"]  { background-image: url(../img/cardframes/frame-mon-water.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el="light"]  { background-image: url(../img/cardframes/frame-mon-light.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el="dark"]   { background-image: url(../img/cardframes/frame-mon-dark.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el="earth"]  { background-image: url(../img/cardframes/frame-mon-earth.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el="wind"]   { background-image: url(../img/cardframes/frame-mon-wind.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el][data-fusion="1"] { background-image: url(../img/cardframes/frame-mon-fusion.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-band {
+  position: absolute !important; z-index: 3 !important;
+  left: 23.54% !important; top: 2.28% !important; width: 72.66% !important; height: 7.81% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-name {
+  width: 100% !important; height: 100% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font: 800 5.6cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff3d6 !important; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .9) !important;
+  background: none !important; border: 0 !important; padding: 0 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-art {
+  position: absolute !important; z-index: 2 !important;
+  left: 4.39% !important; top: 13.67% !important; width: 91.21% !important; height: 50.98% !important;
+  border-radius: 2.5% !important; overflow: hidden !important; background: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-art > * {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats {
+  position: absolute !important; z-index: 3 !important; inset: 0 !important;
+  display: block !important; width: auto !important; height: auto !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: 0 !important; pointer-events: none;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats > * {
+  position: absolute !important; top: 67.84% !important; height: 4.56% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: 0 !important; width: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats .c-atk { left: 26.76% !important; width: 18.85% !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats .c-hp  { left: 73.34% !important; width: 19.04% !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats svg { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats .num {
+  font: 800 4.2cqw/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  color: #fff !important; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .85) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-lvl { display: none !important; }
+
+/* the element background layer: his own window painting, drawn under the
+   artwork so a card with no art shows his element energy instead of a blank
+   field. The image is the full 1024x1536 canvas, so it is scaled to the card
+   and shifted until its window rect sits exactly in the art box: the window is
+   45,210 to 978,992, which is 50 percent of the 90 px of slack horizontally and
+   27.89 percent of the 753 px vertically. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art {
+  background-size: 109.64% 196.2% !important;
+  background-position: 50% 27.89% !important;
+  background-repeat: no-repeat !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fire"]  .c-art { background-image: url(../img/cardframes/bg-fire.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="water"] .c-art { background-image: url(../img/cardframes/bg-water.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="light"] .c-art { background-image: url(../img/cardframes/bg-light.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="dark"]  .c-art { background-image: url(../img/cardframes/bg-dark.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="earth"] .c-art { background-image: url(../img/cardframes/bg-earth.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="wind"]  .c-art { background-image: url(../img/cardframes/bg-wind.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el][data-fusion="1"] .c-art { background-image: url(../img/cardframes/bg-fusion.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-art {
+  background-size: 109.64% 196.2% !important; background-position: 50% 27.89% !important;
+  background-repeat: no-repeat !important;
+}
+
+/* the ATK and DEF numbers: centred in the empty part of his painted plate,
+   clear of the gold on all four sides, identical boxes on both sides so the
+   two numbers are mirrors of each other, and a heavy condensed face to match
+   the weight of his painted ATK and DEF labels. The size is set so the widest
+   number in the set (four digits, e.g. 3100) fits the box at every size, so a
+   600 and a 3100 are never set at different sizes. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats > * {
+  top: 67.84% !important; height: 4.56% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  line-height: 1 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats .c-atk {
+  left: 26.37% !important; width: 19.34% !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats .c-hp {
+  left: 73.05% !important; width: 19.34% !important;
+}
+@font-face {
+  font-family: "KOD Num";
+  src: url(../fonts/KODNum-Black.ttf) format("truetype");
+  font-weight: 900; font-style: normal; font-display: block;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-stats .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-stats .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card .card[data-el] .c-stats .num {
+  font-family: "KOD Num", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif !important;
+  font-weight: 900 !important;
+  font-size: 6.2cqw !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 5px rgba(0, 0, 0, .65) !important;
+  transform: none !important;
+}
+
+/* the library filter rows: end padding so a chip is never sliced at the edge */
+html[data-p916="on"] #screen-deck .chips {
+  padding: 0 14px !important;
+  scroll-padding: 0 14px;
+  scrollbar-width: none;
+}
+html[data-p916="on"] #screen-deck .chips::after { content: ""; flex: 0 0 14px; }
+/* a card with no text ends at its stats: no empty box left hanging */
+html[data-p916="on"] .card[data-el].no-text .c-text,
+html[data-p916="on"] .card.no-text .c-text { display: none !important; }
+
+/* the enlarged card: it rises from the hand rather than sitting on the board,
+   and its kind line sits inside the card, in the gap under the plates */
+html[data-p916="on"] #lift .lift-card .card[data-el] .c-meta {
+  display: flex !important; position: absolute !important; z-index: 4;
+  left: 18% !important; top: 72.5% !important; width: 64% !important; height: 2% !important;
+  align-items: center !important; justify-content: center !important; gap: 4px !important;
+  background: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important;
+  color: #e8d3a8 !important; white-space: nowrap !important; overflow: hidden !important;
+  text-shadow: 0 1px 2px #000 !important;
+}
+html[data-p916="on"] #lift .lift-card .card[data-el] .c-meta .c-dot { opacity: .5; }
+/* the library grid: the card fills its cell exactly as it did before the face
+   was shared, so the grid keeps its 3 columns and the card keeps its 2:3 */
+html[data-p916="on"] #screen-deck .cell { position: relative !important; }
+html[data-p916="on"] #screen-deck .cell .card,
+html[data-p916="on"] #screen-deck .cell .minion {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  margin: 0 !important;
+}
+
+/* the library card shows its text in the frame's description box: the box is
+   painted on his frame, so it is filled rather than left empty */
+html[data-p916="on"] #screen-deck .card .c-text {
+  display: block !important; position: absolute !important; z-index: 3;
+  left: 4.39% !important; top: 74.61% !important; width: 91.21% !important; height: 20.51% !important;
+  margin: 0 !important; padding: 2.2% 3.4% !important; box-sizing: border-box !important;
+  background: none !important; border: 0 !important;
+  color: #ffe9c0 !important; text-align: center !important; line-height: 1.3 !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] #screen-deck .card.no-text .c-text { display: none !important; }
+/* the element gem the old face drew across the art: the medallion carries the
+   element now, on every card, so it never paints over a painting again */
+html[data-p916="on"] .card .c-gem,
+html[data-p916="on"] .minion .c-gem { display: none !important; }
+
+/* the library: the grid ends above the action bar, and a filter row with a
+   single choice never owns a line of its own */
+html[data-p916="on"] #screen-deck .deck-grid { padding-bottom: 96px !important; }
+html[data-p916="on"] #screen-deck .chips.solo { display: none !important; }
+
+/* ================= the field, final geometry =================
+   His empty wells were the largest thing on the screen and the arena sat high
+   and far from the hand. The cells are 86 percent of the old size, the four
+   rows close around the battle line, the block is centred, and the height that
+   frees goes to the hand cards. Written last so it wins over the earlier
+   .zones blocks in this file. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones {
+  left: calc(var(--ox) + 149.7 * var(--u)) !important;
+  width: calc(780.6 * var(--u)) !important;
+  height: calc(206.8 * var(--u)) !important;
+  gap: calc(25.0 * var(--u)) !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  display: grid !important;
+}
+/* the four rows fill the board from under the rival's plate to the top of the
+   hand, so no band of empty screen can open between the field and the cards */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 { top: calc(var(--oy) + 336 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 { top: calc(var(--oy) + 566 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 { top: calc(var(--oy) + 861 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 { top: calc(var(--oy) + 1091 * var(--u)) !important; }
+/* the hand grows into the space the field gave back */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 { --hand-w: 226; }
+
+/* ---------------- the card never carries an empty box ----------------
+   the frame's description panel is for reading the text, and the text is read
+   on the enlarged card. On the board, in the hand and in the library the card
+   uses a frame whose panel is filled in, so no card can show an empty box. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fire"]   { background-image: url(../img/cardframes/frame-nopanel-fire.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="water"]  { background-image: url(../img/cardframes/frame-nopanel-water.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="light"]  { background-image: url(../img/cardframes/frame-nopanel-light.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="dark"]   { background-image: url(../img/cardframes/frame-nopanel-dark.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="earth"]  { background-image: url(../img/cardframes/frame-nopanel-earth.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="wind"]   { background-image: url(../img/cardframes/frame-nopanel-wind.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fusion"] { background-image: url(../img/cardframes/frame-nopanel-fusion.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) { background-image: url(../img/cardframes/nopanel-spell.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap)   { background-image: url(../img/cardframes/nopanel-trap.webp) !important; }
+/* the enlarged card is the one place the text is read, so it keeps the panel */
+html[data-p916="on"] #lift .card[data-el="fire"]   { background-image: url(../img/cardframes/frame-mon-fire.png) !important; }
+html[data-p916="on"] #lift .card[data-el="water"]  { background-image: url(../img/cardframes/frame-mon-water.png) !important; }
+html[data-p916="on"] #lift .card[data-el="light"]  { background-image: url(../img/cardframes/frame-mon-light.png) !important; }
+html[data-p916="on"] #lift .card[data-el="dark"]   { background-image: url(../img/cardframes/frame-mon-dark.png) !important; }
+html[data-p916="on"] #lift .card[data-el="earth"]  { background-image: url(../img/cardframes/frame-mon-earth.png) !important; }
+html[data-p916="on"] #lift .card[data-el="wind"]   { background-image: url(../img/cardframes/frame-mon-wind.png) !important; }
+html[data-p916="on"] #lift .card[data-el="fusion"] { background-image: url(../img/cardframes/frame-mon-fusion.png) !important; }
+html[data-p916="on"] #lift .card:is(.spell,.is-spell) { background-image: url(../img/cardframes/spell.webp) !important; }
+html[data-p916="on"] #lift .card:is(.trap,.is-trap)   { background-image: url(../img/cardframes/trap.webp) !important; }
+
+/* a card on the field sits inside its well, never over the well's border */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion {
+  width: 90% !important;
+  height: 90% !important;
+  left: 5% !important;
+  top: 5% !important;
+}
+html[data-p916="on"] #hand-p1::before { display: none !important; }
+
+/* ---------------- nothing may be cut at an edge ----------------
+   the painting is scaled to fill the screen, which makes it wider than the
+   screen; the hud, the hand and the buttons are pinned to the viewport instead
+   of the stage, so the avatars, the name plates, the counters and the cards
+   are all inside the visible area at every ratio */
+html[data-p916="on"] #screen-game .lifebar,
+html[data-p916="on"] #screen-game #controls,
+html[data-p916="on"] #screen-game #hand-p1,
+html[data-p916="on"] #screen-game #phase-bar,
+html[data-p916="on"] #screen-game #prompt {
+  left: 0 !important;
+  right: auto !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+}
+html[data-p916="on"] #screen-game #hand-p1 { width: 100vw !important; }
+/* the two life bars fill the viewport, so the avatar, the name, the counters
+   and the health track are all inside the screen at any ratio */
+html[data-p916="on"] #screen-game #bar-p1,
+html[data-p916="on"] #screen-game #bar-p2 {
+  position: fixed !important;
+  left: 0 !important;
+  right: auto !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+}
+/* a name is never wider than its bar: it shrinks, then wraps, and the bar
+   clips rather than letting the first letter run off the card */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-band,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-name {
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+/* the grave counters sit inside the screen, not on the stage's edge */
+html[data-p916="on"] #screen-game #gy-p1 {
+  position: fixed !important;
+  right: auto !important;
+  left: calc(var(--ox) + 903.0 * var(--u)) !important;
+  top: calc(var(--oy) + 1495.0 * var(--u)) !important;
+  width: calc(107.6 * var(--u)) !important;
+  height: calc(109.7 * var(--u)) !important;
+}
+/* the foe's grave is the gold frame painted into the board, so the tile is put
+   on the painting's own rectangle instead of against the screen edge: anchored
+   to the right edge it landed ~48u left of the frame at 9:16 and ~26u right of
+   it at 5:8, which is why its badge sat on different art on different phones.
+   Frame measured in the painting: x 858..968, y 118..210 of 1024x1272. */
+html[data-p916="on"] #screen-game #gy-p2 {
+  position: fixed !important; right: auto !important;
+  left: calc(var(--ox) + 905.0 * var(--u)) !important;
+  top: calc(var(--oy) + 124.5 * var(--u)) !important;
+  width: calc(116.0 * var(--u)) !important;
+  height: calc(97.0 * var(--u)) !important;
+}
+/* the board's painted surface runs under the hand and under the bar, so no
+   bare band is left at the bottom of the screen */
+html[data-p916="on"] #screen-game #hand-p1::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none;
+}
+html[data-p916="on"] #screen-game::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 84px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #0b0f2a, #05070f 70%);
+}
+
+/* ================= the card face, one measured layout =================
+   Every part of the face has its own reserved band inside the card and none of
+   them overlap: name bar, art, stat band, and the card ends at the stat band.
+   The art runs from the name bar to the card's bottom edge and the stat plates
+   sit on top of it, so there is no description panel and no empty area. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion {
+  position: relative !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-art {
+  position: absolute !important;
+  left: 4.2% !important; right: 4.2% !important;
+  top: 13.5% !important; bottom: 1.6% !important;
+  height: auto !important; width: auto !important;
+  margin: 0 !important; order: 0 !important; flex: none !important;
+  overflow: hidden !important; border-radius: 2px !important;
+  z-index: 1 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art img,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art > svg,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-art img,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-art > svg {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+}
+/* the name: one band, one contrast rule, never under the medallion */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-band,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-band {
+  position: absolute !important;
+  left: 24.0% !important; right: 4.0% !important;
+  top: 2.4% !important; height: 7.6% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  padding: 0 2% !important; margin: 0 !important;
+  background: linear-gradient(180deg, rgba(6,9,20,.82), rgba(4,6,14,.92)) !important;
+  border-radius: 2px !important;
+  z-index: 3 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-name,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-name {
+  color: #fff !important; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,.9) !important;
+  font-weight: 700 !important;
+}
+/* the stat band: two plates on top of the art, each fully inside the card */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-stats {
+  position: absolute !important; inset: 0 !important;
+  background: none !important; border: 0 !important;
+  pointer-events: none !important; z-index: 4 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp {
+  position: absolute !important;
+  top: 68.6% !important; height: 8.6% !important;
+  display: flex !important; align-items: center !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 0 1px rgba(226,180,90,.85), 0 1px 3px rgba(0,0,0,.7) !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk {
+  left: 5.0% !important; width: 42.0% !important;
+  background: linear-gradient(180deg, #4a1108, #230603) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp {
+  left: 53.0% !important; width: 42.0% !important;
+  background: linear-gradient(180deg, #0a2a4a, #03101f) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk svg,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp svg,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk svg,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp svg {
+  display: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp .num {
+  flex: 1 1 auto !important; text-align: center !important;
+  color: #fff !important; font-weight: 700 !important;
+  text-shadow: 0 1px 2px #000 !important;
+}
+/* the kind line and the level live on the medallion and the star bar */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-meta { display: none !important; }
+/* the element is already carved into the frame's own medallion at the bar's
+   left end; the extra icon that the old face drew on top of the name bar is
+   the one that kept landing on the first letters, so it goes */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el]::before {
+  display: none !important;
+  background: none !important;
+}
+
+/* the old face's element badge must never sit in the art window: it is
+   stretched to the window's full size and its dark disc paints over the
+   painting. The medallion carries the element now. Last in the file so it
+   beats every earlier rule that sizes the art box's children. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .c-art.has-art > svg.art-emblem {
+  display: none !important;
+}
+/* the collection grid's type chip is a chip, not a plate over the whole art
+   window. A rule that stretches every child of the art box to fill it was
+   turning the chip into an almost opaque olive scrim (rgba(74,56,22,.94)) over
+   the whole illustration, which is the empty disc he saw. The chip keeps its
+   own corner, small, above the painting. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .c-art > .c-type-tag {
+  position: absolute !important;
+  inset: auto auto auto auto !important;
+  top: 3.5% !important; right: 3.5% !important;
+  width: auto !important; height: auto !important;
+  padding: 0.1em 0.45em !important;
+  border-radius: 3px !important;
+  font-size: 0.62em !important; line-height: 1.25 !important;
+  white-space: nowrap !important;
+  background: rgba(6, 8, 14, 0.74) !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.6) !important;
+  z-index: 5 !important;
+}
+
+/* the collection grid reads by name, so on a phone it gets two columns, not
+   three: at three the card is ~110pt wide and the name plate inside it ~59pt,
+   where the longest name in the set cannot be whole and legible at once. Two
+   columns give a ~164pt card and an ~86pt plate. */
+@media (max-width: 560px) {
+  html[data-p916="on"] #screen-deck .deck-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+/* the set row used to be a two-row sideways-scrolling grid: when the device's
+   Arabic face is wider than his, the leftmost chip was sliced at the edge and
+   the last one sat off screen. It wraps like the element row instead, so a chip
+   is never half cut whatever face or text size the device resolves. On his own
+   phone, where the eight fit, this lays out exactly as before. */
+@media (max-width: 560px) {
+  html[data-p916="on"] #screen-deck #deck-sets {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    grid-template-rows: none !important;
+    grid-auto-flow: row !important;
+    grid-auto-columns: auto !important;
+  }
+}
+
+/* the grave badge's numeral, sized to the disc it sits in: the frame rule's
+   22u numeral was written for a 46u disc and overflowed the smaller one */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #gy-p2 .gy-count {
+  font-size: calc(13 * var(--u)) !important;
+}
+
+/* ================= the painting sits under the frame =================
+   Every card's art now runs edge to edge inside the card and the card's own
+   frame is drawn again above the contents, so the gold border, its ornaments
+   and the element medallion are always over the painting and no gap can open
+   between the art and the border at any corner. The frame is a full rectangle
+   with a transparent window, so the art only shows through that window and
+   the join at every corner is the frame's own edge. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card::after {
+  content: none !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: 100% 100% !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fire"]::after   { background-image: url(../img/cardframes/frame-nopanel-fire.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="water"]::after  { background-image: url(../img/cardframes/frame-nopanel-water.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="light"]::after  { background-image: url(../img/cardframes/frame-nopanel-light.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="dark"]::after   { background-image: url(../img/cardframes/frame-nopanel-dark.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="earth"]::after  { background-image: url(../img/cardframes/frame-nopanel-earth.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="wind"]::after   { background-image: url(../img/cardframes/frame-nopanel-wind.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el="fusion"]::after { background-image: url(../img/cardframes/frame-nopanel-fusion.png) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell)::after { background-image: url(../img/cardframes/nopanel-spell.webp) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap)::after   { background-image: url(../img/cardframes/nopanel-trap.webp) !important; }
+/* the art keeps the original card's window: it runs edge to edge inside the
+   gold border, 95% of the card's width, and only the card's own furniture
+   (medallion, name band, chip, plates, text) is above it. The frame's inner
+   bevel is under the art, not over it, so the window is the original one. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art {
+  left: 4.39% !important; top: 13.67% !important;
+  width: 91.12% !important; height: 50.98% !important;
+  right: auto !important; bottom: auto !important;
+  border-radius: 2px !important;
+  z-index: 1 !important;
+}
+/* the art window is the original card's, 95% of the card's width: the frame's
+   inner bevel sits under the art, not over it, so nothing narrows the window */
+html[data-p916="on"] #screen-deck #deck-grid .card .c-art,
+html[data-p916="on"] #screen-game .zones .card .c-art,
+html[data-p916="on"] #screen-game #hand-p1 .card .c-art,
+html[data-p916="on"] #peek .card .c-art {
+  left: 4.39% !important; top: 13.67% !important;
+  width: 91.12% !important; height: 50.98% !important;
+  right: auto !important; bottom: auto !important;
+  border-radius: 2px !important;
+  z-index: 1 !important;
+}
+
+/* the lifted card is the same face, not a panel with an art column */
+html[data-p916="on"] #lift .lift-card .c-art {
+  order: 0 !important;
+  flex: none !important;
+  position: absolute !important;
+}
+html[data-p916="on"] #lift .lift-card {
+  display: block !important;
+}
+/* the hand is a hand of card faces, not a strip of shrunken cards: each card is
+   the full face at a readable size and the row overlaps so five still span the
+   screen. Width and overlap are set from the description's size, not the other
+   way round. */
+html[data-p916="on"] #screen-game #hand-p1 {
+  --hand-w: 281 !important;
+  --hand-ov: 137 !important;
+}
+/* the hand card is the face, so it carries the description too */
+html[data-p916="on"] #screen-game #hand-p1 .card .c-text {
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card .c-text {
+  display: block !important;
+}
+/* the lifted card is the face, so it carries the same chrome and no extra
+   meta line the face does not have */
+html[data-p916="on"] #lift .lift-card .c-meta { display: none !important; }
+html[data-p916="on"] #screen-game #lift .lift-card .card .c-meta,
+html[data-p916="on"] #screen-game #lift .lift-card .c-meta {
+  display: none !important;
+}
+/* the description's box ends above the plates, in the shared face, at every
+   card size: the plates' top edge sits at 88.7% of the card's height, so the
+   box's bottom is held at 86.5% and it takes its height from there */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-text {
+  top: 76% !important;
+  bottom: auto !important;
+  height: 18.4% !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+/* the card on the right sits on top of the card to its left, so every card
+   keeps its right edge visible: the name, the star and the ATK plate */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(1) { z-index: 9 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(2) { z-index: 8 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(3) { z-index: 7 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(4) { z-index: 6 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(5) { z-index: 5 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(6) { z-index: 4 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:nth-child(7) { z-index: 3 !important; }
+/* four in the row, so each visible card shows its whole name: advance 80.9 of
+   the 117.1 card, right card on top, and the row scrolls instead of squeezing
+   when the hand holds more than four */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 { --hand-w: 281 !important; --hand-ov: 87 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card { flex: 0 0 auto !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 { overflow-x: auto !important; overflow-y: visible !important; }
+/* the row starts at the right edge and grows leftward, so the rightmost card is
+   fully visible and anything past the fourth is reached by scrolling */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 { justify-content: flex-start !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 { padding: 0 !important; box-sizing: border-box !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  left: 0 !important; right: 0 !important; width: auto !important;
+}
+
+/* the held card is the card face, so portrait does use the peek: it was sitting
+   in the hide list above, which is why it measured nothing with .on set */
+html[data-p916="on"] #peek { display: none !important; position: fixed !important; inset: 0 !important; z-index: 60 !important; }
+html[data-p916="on"] #peek.on { display: flex !important; align-items: center !important; justify-content: center !important; }
+html[data-p916="on"] #peek .card { width: calc(360 * var(--u)) !important; height: calc(540 * var(--u)) !important; flex: none !important; margin: 0 !important; }
+/* the held card shows its description, same box as every other face */
+html[data-p916="on"] #peek .card .c-text { display: block !important; }
+html[data-p916="on"] #peek { background: transparent !important; }
+html[data-p916="on"] #peek#peek .card .c-text { display: block !important; }
+
+/* the plates live in their own row under the art window, as the frame draws
+   them: 68 to 75.5 percent of the card, never over the painting */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats {
+  top: 68% !important; bottom: auto !important; height: 7.5% !important;
+}
+/* the plates sit in the frame's own row, between the art window and the
+   description panel, absolutely placed so no flex flow can push them down */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-stats {
+  position: absolute !important;
+  left: 0 !important; right: 0 !important;
+  top: 68% !important; bottom: auto !important;
+  height: 7.5% !important;
+  margin: 0 !important;
+}
+/* the art is clipped to the frame's window, measured off the frame asset:
+   left 4.39%, right 95.51%, top 13.67%, bottom 64.65% of the card */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card[data-el] .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #peek .card .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #deck-grid .card .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.is-spell) .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.trap,.is-trap) .c-art {
+  left: 4.39% !important; top: 13.67% !important;
+  width: 91.12% !important; height: 50.98% !important;
+  right: auto !important; bottom: auto !important;
+  border-radius: 2px !important;
+  z-index: 1 !important;
+}
+/* the ATK and DEF numbers sit inside the frame's own plate bars: the bar runs
+   x 5.4 to 42.5 and x 47 to 86, y 69.6 to 73.6, with the label painted in the
+   left half, so the number is right aligned in the right half of its bar */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp {
+  position: absolute !important;
+  top: 0 !important; bottom: auto !important; height: 100% !important;
+  display: flex !important; align-items: center !important;
+  justify-content: flex-end !important;
+  background: none !important; border: 0 !important;
+  margin: 0 !important; padding: 0 4% 0 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk {
+  left: 5.4% !important; width: 37.1% !important; right: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp {
+  left: 47.0% !important; width: 39.0% !important; right: auto !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-atk .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-hp .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-atk .num,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .minion .c-hp .num {
+  flex: 0 0 auto !important; text-align: right !important;
+  color: #fff !important; font-weight: 800 !important;
+  text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,.8) !important;
+}
+/* the painting covers its window everywhere, cropped never fitted */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #deck-grid .card .c-art > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card .c-art > *,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #peek .card .c-art > * {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center top !important;
+  background-size: cover !important; background-position: center top !important;
+  display: block !important;
+}
+/* the type chip sits inside the name band at its right end and vertically
+   centred in it, on the slot each frame paints: the monster band runs from
+   24 to 84 percent of the card's width, the spell and trap band runs to 96 */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-kindtag {
+  position: absolute !important;
+  top: 2.8% !important; bottom: auto !important; height: 9.6% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  padding: 0 2% !important; margin: 0 !important;
+  font-size: 3.0cqw !important; line-height: 1 !important; font-weight: 700 !important;
+  border-radius: 999px !important;
+  background: rgba(8, 5, 20, .55) !important;
+  color: #fff !important; white-space: nowrap !important;
+  box-shadow: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-kindtag {
+  left: 66.0% !important; right: auto !important; width: 16.0% !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.trap,.is-spell,.is-trap) .c-kindtag {
+  left: 77.0% !important; right: auto !important; width: 18.0% !important;
+}
+/* the type word lives inside the art node, so it is pulled up out of the
+   painting and into the name band's right end: the art's top is at 13.7 of the
+   card and the band runs 2.8 to 12.4, so the tag rises 10.9 card-heights */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-art > .c-type-tag {
+  position: absolute !important;
+  right: auto !important; bottom: auto !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font-size: 0.62em !important; line-height: 1 !important; font-weight: 700 !important;
+  background: rgba(8, 5, 20, .5) !important; border-radius: 999px !important;
+  color: #fff !important; text-shadow: 0 1px 2px #000 !important; white-space: nowrap !important;
+  padding: 0 !important;
+}
+/* spell and trap: the art runs 13.7 to 73.5 of the card, so the band's right
+   end (2.8 to 12.4 of the card, x 77 to 95) is -18.22% above the art's top and
+   19.75% across it */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.trap,.is-spell,.is-trap) .c-art > .c-type-tag {
+  top: -18.22% !important; left: 79.7% !important;
+  width: 19.75% !important; height: 16.05% !important;
+}
+/* monster: the art stops at 64.65, so the same band sits -21.38% above it */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art > .c-type-tag {
+  top: -21.38% !important; left: 67.6% !important;
+  width: 17.6% !important; height: 18.83% !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.trap,.is-spell,.is-trap) .c-art > .c-type-tag {
+  width: 19.75% !important; max-width: 19.75% !important; min-width: 0 !important;
+  height: 16.05% !important; max-height: 16.05% !important; min-height: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-art > .c-type-tag {
+  width: 17.6% !important; max-width: 17.6% !important; min-width: 0 !important;
+  height: 18.83% !important; max-height: 18.83% !important; min-height: 0 !important;
+}
+/* the type chip on the card itself, inside the name band's right end */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card > .c-type-tag {
+  position: absolute !important;
+  top: 2.8% !important; bottom: auto !important; height: 9.6% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font-size: 0.62em !important; line-height: 1 !important; font-weight: 700 !important;
+  background: rgba(8, 5, 20, .5) !important; border-radius: 999px !important;
+  color: #fff !important; text-shadow: 0 1px 2px #000 !important;
+  white-space: nowrap !important; padding: 0 !important; z-index: 6 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.trap,.is-spell,.is-trap) > .c-type-tag {
+  left: 77.0% !important; right: auto !important; width: 18.0% !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] > .c-type-tag {
+  left: 66.0% !important; right: auto !important; width: 16.0% !important;
+}
+/* the name keeps out of the chip's slot: the band stops where the chip starts */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card:is(.spell,.trap,.is-spell,.is-trap) .c-band {
+  right: 24% !important; left: 24% !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el] .c-band {
+  right: 35% !important; left: 24% !important;
+}
+/* the band is the frame's own band: name centred, stars at its left end, chip
+   at its right end, all vertically centred on the band's inner height */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-band {
+  left: 24% !important; right: 7% !important;
+  top: 2.8% !important; height: 9.6% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
+/* no drawn box around the description: the text sits in the frame's panel */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card .c-text {
+  background: none !important; border: 0 !important;
+  box-shadow: none !important; border-radius: 0 !important;
+  outline: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card > .c-type-tag {
+  top: 3.4% !important; height: 8.4% !important;
+  left: 78.0% !important; width: 14.0% !important;
+  background: none !important; border-radius: 0 !important;
+}
+/* back to the band box that rendered the name whole: the frame's band, name
+   centred in it, stars at its right end */
+/* the frame's name bar: one geometry on every surface (hand, peek, deck,
+   board). The painted band runs the full width inside the gold border, with
+   the element medallion at its left end and the type slot at its right end;
+   the text area between them is 23.5%..76%, measured off the frame PNG. The
+   doubled [data-el] is deliberate: older per-surface rules outrank a single
+   class and this is the one that has to win. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el][data-el] .c-band {
+  position: absolute !important;
+  /* the text area clears the medallion's ring on the left and the type slot
+     on the right, so a letter can never sit under either */
+  left: 24.5% !important; right: 17.0% !important;
+  top: 3.0% !important; height: 8.6% !important;
+  width: auto !important;
+  display: flex !important; align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+/* the level stars: a flex item inside the name bar, immediately left of the
+   name, on the bar's line. Geometry (size, gap) is measured in js/facefit.js
+   in real pixels, because container-query units are dropped by the webview. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el][data-el] .c-band .b916-stars {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  z-index: 5;
+  pointer-events: none;
+}
+/* the name takes every pixel the stars leave: with flex-basis auto the box
+   hugged the text, so the fitter measured a box that shrank with the font it
+   was shrinking, and the name collapsed to 5.8px on a 150px card. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card[data-el][data-el] .c-band .c-name {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+/* the numeral that used to stand in for the stars on small cards: retired.
+   It was still being switched on after the stars, and it painted over the
+   third star of a level-4 row on a 117px hand card. */
+html[data-p916="on"] .card .lvl-num,
+html[data-p916="on"] .minion .lvl-num { display: none !important; }
+/* ---- the card face is now the rendered image from his card maker ---- */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face,
+.card.has-face.has-face.has-face { background-image: none !important; background-color: transparent !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-face,
+.card.has-face.has-face.has-face .c-face {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: fill !important; border-radius: inherit; display: block !important; z-index: 0 !important;
+  -webkit-user-drag: none;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-band,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-art,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-stats,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-text,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-meta,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-gem,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .el-med,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .b916-stars,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .lvl-slot,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .c-type-tag,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face .lvl-num { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek,#lift) .card.has-face.has-face.has-face.facedown > .c-face,
+.card.has-face.has-face.has-face.facedown > .c-face { display: none !important; }
+
+/* ---- no frame is painted behind an image face ----
+   The rendered image is the whole face, so the card element itself must paint
+   no frame at all. The p916 frame rules carry an id (#hand-p1, #lift), which
+   beats a plain class guard, so each context gets its own guard at the same
+   depth and one class heavier. Face-down cards are excluded on purpose: their
+   back is the frame. */
+html[data-p916="on"] #lift .card.has-face:not(.facedown),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card.has-face:not(.facedown),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card.has-face:not(.facedown),
+html[data-p916="on"] #lift .card.has-face:not(.facedown):is(.spell,.is-spell),
+html[data-p916="on"] #lift .card.has-face:not(.facedown):is(.trap,.is-trap),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card.has-face:not(.facedown):is(.spell,.is-spell),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card.has-face:not(.facedown):is(.trap,.is-trap),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card.has-face:not(.facedown):is(.spell,.is-spell),
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .card.has-face:not(.facedown):is(.trap,.is-trap) {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* ---- a card on the field shows whole inside its slot ----
+   The slot's box is a hair off the card's 2:3, so filling it stretched the
+   face by 1.4 percent and the slot's frame sat on the card's edge. The image
+   now fits inside the slot and the slot keeps a sliver of air around it, so
+   the whole card is visible inside its own frame. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card.has-face.has-face.has-face .c-face,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion.has-face.has-face.has-face .c-face {
+  object-fit: contain !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card.has-face,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion.has-face {
+  inset: 2% !important;
+  width: 96% !important;
+  height: 96% !important;
+  border-radius: calc(3 * var(--u)) !important;
+}
+
+/* ===================== hand: two rows, and the card you pick under them =====================
+   The field hands back the empty band it kept under its last row. The four rows
+   close up, and each cell is made exactly a card's shape (2:3), so the height
+   that is freed is honest: no card is stretched to get it. That height pays for
+   a second hand row and the panel under the hand that shows the picked card.
+   Written last in this file so it wins over the earlier .zones and #hand-p1
+   blocks. Units are the file's own: 1px = 2.4u at a 360-wide screen. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones {
+  left: calc(var(--ox) + 196.8 * var(--u)) !important;
+  width: calc(686.4 * var(--u)) !important;
+  height: calc(180 * var(--u)) !important;
+  gap: calc(21.6 * var(--u)) !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2  { top: calc(var(--oy) + 336 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 { top: calc(var(--oy) + 537.6 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 { top: calc(var(--oy) + 739.2 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1  { top: calc(var(--oy) + 940.8 * var(--u)) !important; }
+/* a card fills its cell edge to edge: the cell already has a card's shape, so
+   nothing is stretched and no painted border shows between card and well */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .card,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) .zones .minion {
+  width: 100% !important; height: 100% !important;
+  left: 0 !important; top: 0 !important;
+}
+/* the hand: five to a row, two rows, no fan and no tilt, so every card in the
+   hand is the same size and the second row never hides the first */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  position: absolute !important;
+  left: calc(112.8 * var(--u)) !important;
+  right: calc(112.8 * var(--u)) !important;
+  top: calc(var(--oy) + 1152 * var(--u)) !important;
+  height: calc(369.6 * var(--u)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  grid-auto-rows: 1fr !important;
+  gap: calc(9.6 * var(--u)) !important;
+  align-content: stretch !important;
+  overflow: visible !important;
+}
+/* the card is sized by the row it stands in, not by the column: a wide screen
+   would otherwise make the column so wide that two rows no longer fit, and the
+   rows would ride up over each other */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  position: relative !important;
+  width: auto !important;
+  height: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  justify-self: center !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1::before {
+  inset: calc(-6 * var(--u)) calc(-8 * var(--u)) !important;
+}
+/* the panel under the hand: the picked card, read rather than shrunk. The face
+   is a thumbnail and the card's own words are set at a size a phone can read,
+   so the panel never depends on scaling a 640-wide card down to 60px. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview {
+  position: absolute !important;
+  left: calc(28.8 * var(--u)) !important;
+  right: calc(28.8 * var(--u)) !important;
+  bottom: calc(163.2 * var(--u)) !important;
+  height: calc(216 * var(--u)) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: calc(10 * var(--u)) !important;
+  padding: calc(6 * var(--u)) calc(10 * var(--u)) !important;
+  box-sizing: border-box !important;
+  border-radius: calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid rgba(150, 108, 220, .45);
+  background: radial-gradient(120% 100% at 50% 0%, rgba(74, 38, 120, .55), rgba(14, 8, 26, .88));
+  box-shadow: inset 0 0 calc(18 * var(--u)) rgba(120, 60, 190, .28);
+  overflow: hidden !important;
+  z-index: 6 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-face {
+  display: none;
+  flex: none;
+  height: calc(201.6 * var(--u));
+  width: calc(134.4 * var(--u));
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .6);
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-body { display: none; flex: 1 1 auto; min-width: 0; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on .pv-face,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on .pv-body { display: block; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on { align-items: center !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on .pv-hint { display: none; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-name {
+  display: block;
+  font-size: calc(13 * var(--u));
+  line-height: 1.25;
+  color: #ffe6a8;
+  text-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .8);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-stats {
+  display: block;
+  font-size: calc(10 * var(--u));
+  color: #9fe3ff;
+  margin-top: calc(2 * var(--u));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-text {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: calc(11 * var(--u));
+  line-height: 1.45;
+  color: #e8e0f6;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-hint {
+  font-size: calc(11 * var(--u));
+  color: rgba(214, 196, 240, .75);
+  text-align: center;
+  width: 100%;
+}
+
+/* ==== board target: twenty slots on his drawn cells (docs/BOARD-TARGET.md) ==== */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p2,#st-p2,#mon-p1,#st-p1){position:fixed!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;background:none!important;border:0!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot:nth-child(1){position:fixed!important;left:calc(var(--ox) + 81.2 * var(--u))!important;top:calc(var(--oy) + 256.3 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(237.3 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot:nth-child(2){position:fixed!important;left:calc(var(--ox) + 273.2 * var(--u))!important;top:calc(var(--oy) + 256.3 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(237.3 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot:nth-child(3){position:fixed!important;left:calc(var(--ox) + 463.0 * var(--u))!important;top:calc(var(--oy) + 256.3 * var(--u))!important;width:calc(157.1 * var(--u))!important;height:calc(237.3 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot:nth-child(4){position:fixed!important;left:calc(var(--ox) + 649.7 * var(--u))!important;top:calc(var(--oy) + 256.3 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(237.3 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot:nth-child(5){position:fixed!important;left:calc(var(--ox) + 839.5 * var(--u))!important;top:calc(var(--oy) + 256.3 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(237.3 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot:nth-child(1){position:fixed!important;left:calc(var(--ox) + 81.2 * var(--u))!important;top:calc(var(--oy) + 522.1 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(246.8 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot:nth-child(2){position:fixed!important;left:calc(var(--ox) + 273.2 * var(--u))!important;top:calc(var(--oy) + 522.1 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(246.8 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot:nth-child(3){position:fixed!important;left:calc(var(--ox) + 463.0 * var(--u))!important;top:calc(var(--oy) + 522.1 * var(--u))!important;width:calc(157.1 * var(--u))!important;height:calc(246.8 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot:nth-child(4){position:fixed!important;left:calc(var(--ox) + 649.7 * var(--u))!important;top:calc(var(--oy) + 522.1 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(246.8 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot:nth-child(5){position:fixed!important;left:calc(var(--ox) + 839.5 * var(--u))!important;top:calc(var(--oy) + 522.1 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(246.8 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(1){position:fixed!important;left:calc(var(--ox) + 81.2 * var(--u))!important;top:calc(var(--oy) + 801.6 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(263.7 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(2){position:fixed!important;left:calc(var(--ox) + 273.2 * var(--u))!important;top:calc(var(--oy) + 801.6 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(263.7 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(3){position:fixed!important;left:calc(var(--ox) + 463.0 * var(--u))!important;top:calc(var(--oy) + 801.6 * var(--u))!important;width:calc(157.1 * var(--u))!important;height:calc(263.7 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(4){position:fixed!important;left:calc(var(--ox) + 649.7 * var(--u))!important;top:calc(var(--oy) + 801.6 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(263.7 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(5){position:fixed!important;left:calc(var(--ox) + 839.5 * var(--u))!important;top:calc(var(--oy) + 801.6 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(263.7 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(1){position:fixed!important;left:calc(var(--ox) + 81.2 * var(--u))!important;top:calc(var(--oy) + 1092.7 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(239.4 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(2){position:fixed!important;left:calc(var(--ox) + 273.2 * var(--u))!important;top:calc(var(--oy) + 1092.7 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(239.4 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(3){position:fixed!important;left:calc(var(--ox) + 463.0 * var(--u))!important;top:calc(var(--oy) + 1092.7 * var(--u))!important;width:calc(157.1 * var(--u))!important;height:calc(239.4 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(4){position:fixed!important;left:calc(var(--ox) + 649.7 * var(--u))!important;top:calc(var(--oy) + 1092.7 * var(--u))!important;width:calc(160.3 * var(--u))!important;height:calc(239.4 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(5){position:fixed!important;left:calc(var(--ox) + 839.5 * var(--u))!important;top:calc(var(--oy) + 1092.7 * var(--u))!important;width:calc(161.4 * var(--u))!important;height:calc(239.4 * var(--u))!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p2,#st-p2,#mon-p1,#st-p1) .slot .card{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;}
+
+/* the lifted card must not hide the field: no scrim over the twenty cells, and
+   the card itself drops onto the hand band at the bottom of the screen */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-scrim {
+  background: none !important;
+  pointer-events: auto;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift .lift-card {
+  left: 50% !important; top: auto !important; bottom: calc(8 * var(--u)) !important;
+  width: calc(250 * var(--u)) !important; height: calc(375 * var(--u)) !important;
+  transform: translate(-50%, 0) !important;
+}
+
+/* the selected card must be readable: a bottom sheet over the hand band, never
+   over the twenty cells, with the face at full sheet height */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview {
+  bottom: calc(6 * var(--u)) !important;
+  height: calc(430 * var(--u)) !important;
+  z-index: 30 !important;
+  border-radius: calc(14 * var(--u)) !important;
+  padding: calc(10 * var(--u)) calc(14 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on { display: flex !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-face {
+  display: block !important;
+  width: calc(270 * var(--u)) !important;
+  height: calc(405 * var(--u)) !important;
+  border-radius: calc(8 * var(--u)) !important;
+  object-fit: contain !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-body { display: block !important; flex: 1 1 auto !important; min-width: 0 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-name { font-size: calc(19 * var(--u)) !important; white-space: normal !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-stats { font-size: calc(14 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-text { font-size: calc(13 * var(--u)) !important; -webkit-line-clamp: 9 !important; line-height: 1.5 !important; }
+
+/* the sheet reads left to right: face on the left, text on the right, the text
+   itself stays Arabic right-to-left */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on {
+  flex-direction: row !important; direction: ltr !important;
+  align-items: stretch !important; justify-content: flex-start !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-face { order: 0 !important; margin: 0 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-body {
+  order: 1 !important; direction: rtl !important; text-align: right !important;
+  padding-inline-start: calc(8 * var(--u)) !important;
+}
+
+/* the card that peeks after a play sits on the hand band, never over the cells */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #peek .peek-card {
+  position: fixed !important;
+  left: 50% !important; top: auto !important;
+  bottom: calc(8 * var(--u)) !important;
+  transform: translateX(-50%) !important;
+  width: calc(250 * var(--u)) !important;
+  height: calc(375 * var(--u)) !important;
+  z-index: 61 !important;
+}
+
+/* the hand is two rows of small cards inside the band; the selected card gets
+   the large sheet below, so the hand only has to be tappable and countable */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  flex-wrap: wrap !important;
+  align-content: center !important;
+  justify-content: center !important;
+  row-gap: calc(6 * var(--u)) !important;
+  column-gap: calc(4 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(135 * var(--u)) !important;
+  height: calc(202 * var(--u)) !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+/* the two placement choices, side by side in the selected-card sheet */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-actions {
+  display: flex; flex-direction: column; gap: calc(6 * var(--u));
+  flex: 0 0 auto; margin-inline-start: calc(6 * var(--u));
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-btn {
+  font: inherit; font-size: calc(13 * var(--u)); font-weight: 800;
+  color: #1a1024; background: linear-gradient(180deg, #ffd77a, #e0a33c);
+  border: 0; border-radius: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) calc(10 * var(--u)); white-space: nowrap;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-btn + .pv-btn {
+  background: linear-gradient(180deg, #8f6fd6, #5a3aa0); color: #fff;
+}
+
+/* the deck picker: one chip per saved deck, above the deck tools */
+#screen-deck .deck-picker {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 8px 10px 4px;
+}
+#screen-deck .deck-picker .dp-chip {
+  font: inherit; font-size: 12px; font-weight: 800;
+  color: #ffe6a8; background: rgba(60, 32, 92, .85);
+  border: 1px solid rgba(150, 108, 220, .55);
+  border-radius: 999px; padding: 6px 12px;
+}
+#screen-deck .deck-picker .dp-chip.on {
+  color: #1a1024; background: linear-gradient(180deg, #ffd77a, #e0a33c);
+  border-color: #ffd77a;
+}
+#screen-deck .deck-picker .dp-chip.add { color: #9fe3ff; border-style: dashed; }
+#screen-deck .deck-picker .dp-chip.del { color: #ffb3b3; border-color: rgba(255, 120, 120, .5); }
+
+/* nothing selected: the sheet takes no space at all */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview:not(.on) {
+  display: none !important;
+}
+
+/* the played-card peek sits over the hand band, clear of the bottom bar */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #peek .peek-card {
+  bottom: calc(372 * var(--u)) !important;
+  width: calc(196 * var(--u)) !important;
+  height: calc(294 * var(--u)) !important;
+}
+
+/* the hand band runs from the bottom of the blue block down to the bottom bar,
+   with the cards centred inside it, the way his drawing has it */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  height: calc(var(--hud-top) - var(--oy) - 1341.6 * var(--u)) !important;
+  align-content: center !important;
+  align-items: center !important;
+}
+
+/* the peek stays inside the hand band, bottom right, clear of the bottom bar */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #peek .peek-card {
+  left: auto !important; right: calc(26 * var(--u)) !important;
+  bottom: calc(300 * var(--u)) !important;
+  transform: none !important;
+  width: calc(104 * var(--u)) !important;
+  height: calc(156 * var(--u)) !important;
+}
+
+/* ==== a field card is scaled into its cell, never over it ====
+   his cells are not the card's aspect (0.612 to 0.680 against 0.667), so the
+   card keeps its own aspect and is centred inside the cell at 92% of the
+   cell's height, which leaves the drawn frame's border visible on all sides */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p2,#st-p2,#mon-p1,#st-p1) .slot :is(.card,.minion,.setcard) {
+  position: absolute !important;
+  inset: auto !important;
+  left: 50% !important; top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  max-width: none !important; max-height: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot :is(.card,.minion,.setcard) { width: calc(145.5 * var(--u)) !important; height: calc(218.3 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2  .slot :is(.card,.minion,.setcard) { width: calc(151.4 * var(--u)) !important; height: calc(227.1 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot :is(.card,.minion,.setcard) { width: calc(154.0 * var(--u)) !important; height: calc(231.0 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1  .slot :is(.card,.minion,.setcard) { width: calc(146.8 * var(--u)) !important; height: calc(220.2 * var(--u)) !important; }
+
+/* the hand band hugs the cards he drew it around: it grows upward from the
+   bottom of its slot instead of stretching to the bottom bar */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  top: calc(var(--oy) + 1339.5 * var(--u)) !important;
+  bottom: auto !important;
+  left: calc(var(--ox) + 16 * var(--u)) !important;
+  width: calc(1048 * var(--u)) !important;
+  height: calc(128.7 * var(--u)) !important;
+  min-height: 0 !important;
+  padding: 0 0 calc(11 * var(--u)) 0 !important;
+  background: url(../img/board916/strip.webp) center / 100% 100% no-repeat !important;
+}
+html[data-p916="on"] #hand-p1::before { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(57 * var(--u)) !important;
+  height: calc(85.5 * var(--u)) !important;
+  margin: 0 calc(3 * var(--u)) !important;
+}
+/* the page around the stage takes the board's own background, so the band above
+   and below his drawing never reads as a black gap */
+html[data-p916="on"], html[data-p916="on"] body {
+  background: radial-gradient(120% 90% at 50% 42%, #3a1d5e 0%, #2a1246 45%, #1e0d33 100%) fixed !important;
+}
+
+/* ==== the letterbox and the tail plate ====
+   the stage is now the whole drawing, so the old tail plate and its fade were
+   painting a dark block from the field's foot to the bottom of the screen,
+   over the hand band and the bar. They are gone, and the space his drawing does
+   not cover takes the board's own background instead of flat black */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-tail,
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-tailfade {
+  display: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) {
+  background:
+    radial-gradient(120% 90% at 50% 42%, #3a1d5e 0%, #2a1246 45%, #1e0d33 100%) !important;
+}
+/* the peek's empty box was the dark rectangle over the right end of the hand
+   band; its own background is cleared instead of hiding the layer, because the
+   board plates live inside #peek and hiding it takes the whole field with it */
+html[data-p916="on"] #peek { background: none !important; }
+html[data-p916="on"] #peek .peek-card { background: none !important; box-shadow: none !important; }
+
+/* ==== the two layers that were still painting near-black ====
+   #board-wrap carried its own dark gradient over the whole screen, which is
+   what the letterbox showed; and a two-id rule later in this file forced the
+   hand band back to left:0 / width:100vw, so the band ended at 349 and the
+   dark screen showed from there to the frame. Both are pinned here with equal
+   specificity and a later position, which is what wins. */
+html[data-p916="on"] #screen-game #board-wrap {
+  background: radial-gradient(120% 90% at 50% 42%, #3a1d5e 0%, #2a1246 45%, #1e0d33 100%) !important;
+}
+html[data-p916="on"] #screen-game #hand-p1 {
+  left: var(--ox) !important;
+  right: auto !important;
+  width: calc(1080 * var(--u)) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+/* the dark bar that was sitting under everything: a fixed 84px gradient strip
+   on #screen-game's own ::after, painted above the letterbox and over the foot
+   of the board. It is the near-black the bottom 8 percent measured. */
+html[data-p916="on"] #screen-game::after { display: none !important; content: none !important; }
+
+
+/* ================= final portrait board layer + orientation fixes =================
+   All source pixels stay aligned to the original 1024px master. The legacy
+   #b916-upper wrapper remains the layer stack, so existing diagnostics can
+   still address or hide the whole upper plate while each child is editable.
+*/
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-upper {
+  position: fixed !important;
+  display: block !important;
+  left: var(--ox) !important;
+  top: var(--oy) !important;
+  width: calc(1080 * var(--u)) !important;
+  height: calc(1341.6 * var(--u)) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform: none !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-upper .b916-art-layer {
+  position: absolute !important;
+  display: block !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform: none !important;
+  object-fit: fill !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-top { top: 0 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-opponent-monsters { top: calc(228.9 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-opponent-spells { top: calc(493.6 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-center-divider { top: calc(748.8 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-player-monsters { top: calc(768.9 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-layer-player-spells { top: calc(1065.2 * var(--u)) !important; }
+
+/* The buttons now follow the visible blue, pink and gold wells from left to
+   right. The graveyard's hit area is kept on its own frame, clear of End Turn. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-battle {
+  left: calc(var(--ox) + 554.8 * var(--u)) !important;
+  width: calc(106 * var(--u)) !important;
+  font-size: calc(21 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-phase {
+  left: calc(var(--ox) + 680.3 * var(--u)) !important;
+  width: calc(105 * var(--u)) !important;
+  font-size: calc(21 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #controls #btn-end {
+  left: calc(var(--ox) + 803.7 * var(--u)) !important;
+  width: calc(111 * var(--u)) !important;
+  font-size: calc(19 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #gy-p1 {
+  left: calc(var(--ox) + 936 * var(--u)) !important;
+  width: calc(95 * var(--u)) !important;
+  pointer-events: auto !important;
+}
+
+/* A defense card is still the same card/back, but its 2:3 portrait box is
+   reduced before rotating so the landscape footprint remains inside its slot. */
+html[data-p916="on"] #screen-game .zones .slot > .minion.pos-def {
+  left: 50% !important;
+  top: 50% !important;
+  width: 60% !important;
+  height: auto !important;
+  aspect-ratio: 2 / 3 !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+  margin: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+html[data-p916="on"] #screen-game .zones .slot > .minion.pos-def .card-back-img {
+  transform: none !important;
+}
+
+/* ===================== hand strip and detail, approved design =====================
+   his strip was 46 px tall with 21x31 cards, and the detail panel opened over the
+   bottom bar. The board's own bottom edge sits at --oy + 1343u and his bar was
+   pinned 40 px under it, which left the empty space below unused. The strip takes
+   that space, the cards grow until the name and the ATK/DEF read, and the detail
+   opens inside the strip's own rect so nothing ever covers the board or the bar. */
+html[data-p916="on"] { --hud-top: calc(var(--oy) + 1742 * var(--u)) !important; }
+
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  top: calc(var(--oy) + 1356 * var(--u)) !important;
+  height: calc(376 * var(--u)) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1::-webkit-scrollbar { display: none !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1::before {
+  inset: calc(4 * var(--u)) calc(18 * var(--u)) !important;
+  border-width: calc(26 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(250 * var(--u)) !important;
+  height: calc(375 * var(--u)) !important;
+  margin: 0 0 0 calc(-45 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:first-child { margin-inline-start: 0 !important; }
+
+/* the detail opens in the strip's own rect: card on the right, words on the
+   left, placement buttons under the words, all inside the strip */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview {
+  position: fixed !important;
+  left: calc(var(--ox) + 24 * var(--u)) !important;
+  right: auto !important;
+  top: calc(var(--oy) + 1356 * var(--u)) !important;
+  bottom: auto !important;
+  width: calc(1032 * var(--u)) !important;
+  height: calc(376 * var(--u)) !important;
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) !important;
+  z-index: 20 !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on {
+  display: flex !important;
+  flex-direction: row !important;
+  direction: ltr !important;
+  align-items: stretch !important;
+  gap: calc(12 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-face {
+  order: 1 !important;
+  flex: none !important;
+  width: calc(232 * var(--u)) !important;
+  height: calc(348 * var(--u)) !important;
+  margin: 0 !important;
+  align-self: center !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-body {
+  order: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  direction: rtl !important;
+  text-align: right !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-name { font-size: calc(26 * var(--u)) !important; white-space: normal !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-stats { font-size: calc(19 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-text {
+  font-size: calc(17 * var(--u)) !important;
+  line-height: 1.45 !important;
+  -webkit-line-clamp: 5 !important;
+  margin: calc(6 * var(--u)) 0 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: calc(8 * var(--u)) !important;
+  margin-top: auto !important;
+  padding-top: calc(6 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-btn {
+  flex: 1 1 0 !important;
+  min-width: calc(150 * var(--u)) !important;
+  height: calc(56 * var(--u)) !important;
+  border-radius: calc(10 * var(--u)) !important;
+  border: calc(2 * var(--u)) solid rgba(255, 208, 130, .55) !important;
+  background: linear-gradient(180deg, #4a2478, #2a1140) !important;
+  color: #ffe9b8 !important;
+  font: 700 calc(19 * var(--u))/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
+  cursor: pointer !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-btn:active { filter: brightness(1.25) !important; }
+
+/* his panels and the grave sit fully inside the board edge now that the bar
+   moved down onto its own line */
+html[data-p916="on"] #screen-game #gy-p1 { right: auto !important; left: calc(var(--ox) + 990 * var(--u)) !important; top: calc(var(--hud-top) + 8 * var(--u)) !important; }
+
+/* the lifted card is the panel's job now: while the detail is open his old lift
+   layer put a full card over the bottom bar and the pills, which is exactly what
+   he rejected. The detail panel above replaces it. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #lift { display: none !important; }
+/* five cards at 240 with 40 of overlap come to 1040u, so the first one is never
+   clipped by the frame's left cap */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(240 * var(--u)) !important;
+  height: calc(360 * var(--u)) !important;
+  margin: 0 0 0 calc(-40 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(230 * var(--u)) !important;
+  height: calc(345 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(215 * var(--u)) !important;
+  height: calc(322 * var(--u)) !important;
+}
+
+/* the detail is a panel, not a window: the hand behind it is hidden while it is
+   open and the panel's own background is opaque, so no card shows through it */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview.on {
+  background: linear-gradient(180deg, #2b1346, #1a0d2c 55%, #120820) !important;
+  border: calc(2 * var(--u)) solid rgba(186, 140, 240, .55) !important;
+  box-shadow: inset 0 0 calc(22 * var(--u)) rgba(120, 60, 190, .35), 0 0 calc(14 * var(--u)) rgba(0, 0, 0, .55) !important;
+}
+html[data-p916="on"] #screen-game:has(#hand-preview.on) #hand-p1 { opacity: 0 !important; }
+/* the played-card peek drew a card over the bottom bar; the detail panel already
+   shows the card, so the peek's face is off in this layout */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #peek .peek-card { display: none !important; }
+
+/* his selection drew a second, floating copy of the tapped card outside the
+   strip (a .card with no hand or zone ancestor) and it sat on top of the pills.
+   The detail panel is the only enlarged card now, so any card outside the hand,
+   the four zones, the deck grid and the panel itself is hidden. */
+html[data-p916="on"] #screen-game .card:not(:is(#hand-p1 *, #mon-p1 *, #mon-p2 *, #st-p1 *, #st-p2 *, #hand-preview *, #deck-grid *, #b916-foehand *)) {
+  display: none !important;
+}
+
+/* ======================= the trap window deadlock =======================
+   his rules hide #prompt inside #controls. When the foe attacks a set card the
+   engine opens state.pending for the player, every other control is disabled
+   while it is open, and the only control that answers it is this prompt. Hidden,
+   the duel freezes for both sides. It is shown again, in the strip's own band. */
+html[data-p916="on"] #screen-game #controls #prompt.on { display: flex !important; }
+html[data-p916="on"] #screen-game #prompt.on {
+  position: fixed !important;
+  left: calc(var(--ox) + 24 * var(--u)) !important;
+  top: calc(var(--oy) + 1356 * var(--u)) !important;
+  width: calc(1032 * var(--u)) !important;
+  height: calc(376 * var(--u)) !important;
+  z-index: 24 !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: calc(12 * var(--u)) !important;
+  padding: calc(14 * var(--u)) !important;
+  box-sizing: border-box !important;
+  border-radius: calc(12 * var(--u)) !important;
+  background: linear-gradient(180deg, #2b1346, #1a0d2c 55%, #120820) !important;
+  border: calc(2 * var(--u)) solid rgba(226, 186, 108, .65) !important;
+  box-shadow: inset 0 0 calc(20 * var(--u)) rgba(120, 60, 190, .35) !important;
+}
+html[data-p916="on"] #screen-game #prompt.on .pr-txt {
+  width: 100% !important; text-align: center !important;
+  font-size: calc(22 * var(--u)) !important; line-height: 1.4 !important; color: #f4e6c8 !important;
+}
+html[data-p916="on"] #screen-game #prompt.on .pr-btns {
+  display: flex !important; width: 100% !important; gap: calc(10 * var(--u)) !important; justify-content: center !important;
+}
+html[data-p916="on"] #screen-game #prompt.on .pr-btns button {
+  min-width: calc(220 * var(--u)) !important;
+  height: calc(58 * var(--u)) !important;
+  font-size: calc(19 * var(--u)) !important;
+  border-radius: calc(10 * var(--u)) !important;
+  border: calc(2 * var(--u)) solid rgba(255, 208, 130, .55) !important;
+  background: linear-gradient(180deg, #4a2478, #2a1140) !important;
+  color: #ffe9b8 !important;
+}
+html[data-p916="on"] #screen-game:has(#prompt.on) #hand-p1 { opacity: 0 !important; }
+
+/* ===================== RTL hand, foe hand, top band =====================
+   1. his game is RTL: the hand starts at the right edge and runs left.
+   4. the foe's hand row was 43x64.5, too small to read as cards: it is now
+      nearly twice that, and its row is taller to hold them.
+   5. the foe's panel and graveyard move up into the empty band above the board
+      instead of sitting on his painted frame. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  direction: rtl !important;
+  justify-content: flex-start !important;
+  padding-inline-start: calc(20 * var(--u)) !important;
+  padding-inline-end: calc(20 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card { margin: 0 calc(-38 * var(--u)) 0 0 !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card:first-child { margin-inline-start: 0 !important; margin-right: 0 !important; }
+
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  top: calc(var(--oy) + var(--topshift, 0px) + 6 * var(--u)) !important;
+  height: calc(96 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(62 * var(--u)) !important;
+  height: calc(93 * var(--u)) !important;
+  border-radius: calc(7 * var(--u)) !important;
+  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, .8) !important;
+}
+
+html[data-p916="on"] #screen-game #bar-p2 { top: calc(22 * var(--u)) !important; }
+html[data-p916="on"] #screen-game #gy-p2 { top: calc(26 * var(--u)) !important; }
+html[data-p916="on"] #screen-game #bar-p2 { top: calc(74 * var(--u)) !important; }
+html[data-p916="on"] #screen-game #gy-p2 { top: calc(66 * var(--u)) !important; }
+
+/* the prompt's buttons are .ctl, and .ctl is absolutely positioned for the three
+   pills, so both answers landed on the same spot and only one was visible. They
+   are laid out as a row here, and the type is set in px-scaled units: u is
+   0.3611 px, so 55u is 20 px. */
+html[data-p916="on"] #screen-game #prompt.on .pr-txt {
+  font-size: calc(50 * var(--u)) !important;
+  line-height: 1.45 !important;
+}
+html[data-p916="on"] #screen-game #prompt.on .pr-btns {
+  position: static !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: calc(24 * var(--u)) !important;
+  width: 100% !important;
+  justify-content: center !important;
+  height: auto !important;
+}
+html[data-p916="on"] #screen-game #prompt.on .pr-btns .ctl {
+  position: static !important;
+  left: auto !important; right: auto !important; top: auto !important; bottom: auto !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: auto !important;
+  min-width: calc(240 * var(--u)) !important;
+  height: calc(96 * var(--u)) !important;
+  padding: 0 calc(20 * var(--u)) !important;
+  font-size: calc(42 * var(--u)) !important;
+  border-radius: calc(14 * var(--u)) !important;
+  border: calc(2 * var(--u)) solid rgba(255, 208, 130, .6) !important;
+  background: linear-gradient(180deg, #4a2478, #2a1140) !important;
+  color: #ffe9b8 !important;
+  box-shadow: none !important;
+}
+html[data-p916="on"] #screen-game #prompt.on .pr-btns .ctl.primary {
+  background: linear-gradient(180deg, #8a4a1c, #5a2a10) !important;
+  border-color: rgba(255, 220, 150, .85) !important;
+}
+
+/* ============== row order, RTL placement, foe hand size ==============
+   his rule: monsters go in the BACK row, spells and traps in the FRONT row,
+   front being the row nearer the opponent. On the player's side that is
+   monsters in the LOWER blue row and spells in the UPPER one, which is the
+   reverse of how the layers and the zone rules had them. The foe's side was
+   already right: monsters on top, spells under them. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot {
+  top: calc(var(--oy) + 1092.7 * var(--u)) !important;
+  height: calc(239.4 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot {
+  top: calc(var(--oy) + 801.6 * var(--u)) !important;
+  height: calc(263.7 * var(--u)) !important;
+}
+/* the face is sized to the row it now sits in */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot :is(.card,.minion,.setcard) { width: calc(146.8 * var(--u)) !important; height: calc(220.2 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot :is(.card,.minion,.setcard) { width: calc(154.0 * var(--u)) !important; height: calc(231.0 * var(--u)) !important; }
+
+/* cards fill from the RIGHT: the first slot of every zone is the rightmost cell,
+   and the fifth is the leftmost */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p1,#mon-p2,#st-p1,#st-p2) .slot:nth-child(1) { left: calc(var(--ox) + 839.5 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p1,#mon-p2,#st-p1,#st-p2) .slot:nth-child(2) { left: calc(var(--ox) + 649.7 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p1,#mon-p2,#st-p1,#st-p2) .slot:nth-child(3) { left: calc(var(--ox) + 463.0 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p1,#mon-p2,#st-p1,#st-p2) .slot:nth-child(4) { left: calc(var(--ox) + 273.2 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) :is(#mon-p1,#mon-p2,#st-p1,#st-p2) .slot:nth-child(5) { left: calc(var(--ox) + 81.2 * var(--u)) !important; }
+
+/* the foe's hand: 22x34 backs read as a badge, so they are nearly twice that
+   and the row is tall enough to hold them inside his top band */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  top: calc(var(--oy) + var(--topshift, 0px) + 4 * var(--u)) !important;
+  height: calc(160 * var(--u)) !important;
+  gap: calc(8 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(100 * var(--u)) !important;
+  height: calc(150 * var(--u)) !important;
+  border-radius: calc(9 * var(--u)) !important;
+  border: calc(1.5 * var(--u)) solid rgba(255, 214, 140, .55) !important;
+}
+
+/* the row swap above lost on specificity: his slot rules carry an extra
+   :nth-child, so these repeat it. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(n) {
+  top: calc(var(--oy) + 1092.7 * var(--u)) !important;
+  height: calc(239.4 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(n) {
+  top: calc(var(--oy) + 801.6 * var(--u)) !important;
+  height: calc(263.7 * var(--u)) !important;
+}
+
+/* ================= the opponent's area in the top band =================
+   the band above the board was empty. It now holds a real opponent panel:
+   portrait, name and LP on the left, their hand as card backs with a count on
+   the right, and the graveyard at the panel's right end. All inside the band,
+   clear of the board below it. */
+html[data-p916="on"] #screen-game #bar-p2 {
+  left: calc(var(--ox) + 18 * var(--u)) !important;
+  top: calc(16 * var(--u)) !important;
+  width: calc(540 * var(--u)) !important;
+  height: calc(240 * var(--u)) !important;
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  border-radius: calc(16 * var(--u)) !important;
+  border: calc(2 * var(--u)) solid rgba(226, 186, 108, .5) !important;
+  background: linear-gradient(180deg, rgba(64, 32, 96, .88), rgba(22, 11, 38, .92)) !important;
+  box-shadow: inset 0 0 calc(18 * var(--u)) rgba(120, 60, 190, .35) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  width: calc(150 * var(--u)) !important;
+  height: calc(150 * var(--u)) !important;
+  flex: none !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-name {
+  font-size: calc(34 * var(--u)) !important;
+  line-height: 1.1 !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-track {
+  font-size: calc(30 * var(--u)) !important;
+  height: calc(44 * var(--u)) !important;
+  margin-top: calc(4 * var(--u)) !important;
+}
+/* their hand: readable backs with the count, to the right of the panel */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  left: calc(var(--ox) + 590 * var(--u)) !important;
+  top: calc(24 * var(--u)) !important;
+  width: calc(330 * var(--u)) !important;
+  height: calc(210 * var(--u)) !important;
+  justify-content: flex-start !important;
+  gap: calc(7 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(56 * var(--u)) !important;
+  height: calc(84 * var(--u)) !important;
+  border-radius: calc(6 * var(--u)) !important;
+  border: calc(1.5 * var(--u)) solid rgba(255, 214, 140, .6) !important;
+  box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .8) !important;
+}
+html[data-p916="on"] #screen-game #gy-p2 { left: calc(var(--ox) + 946 * var(--u)) !important; top: calc(34 * var(--u)) !important; }
+
+/* his lifebar places its parts absolutely, so the panel places them itself */
+html[data-p916="on"] #screen-game #bar-p2 { width: calc(556 * var(--u)) !important; height: calc(244 * var(--u)) !important; }
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  position: absolute !important;
+  left: calc(14 * var(--u)) !important; top: calc(14 * var(--u)) !important;
+  width: calc(170 * var(--u)) !important; height: calc(170 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-id {
+  position: absolute !important;
+  left: calc(196 * var(--u)) !important; top: calc(18 * var(--u)) !important;
+  width: calc(340 * var(--u)) !important;
+  font-size: calc(46 * var(--u)) !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-track {
+  position: absolute !important;
+  left: calc(196 * var(--u)) !important; top: calc(78 * var(--u)) !important;
+  width: calc(340 * var(--u)) !important; height: calc(52 * var(--u)) !important;
+  font-size: calc(38 * var(--u)) !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-meta {
+  position: absolute !important;
+  left: calc(196 * var(--u)) !important; top: calc(140 * var(--u)) !important;
+  font-size: calc(34 * var(--u)) !important;
+  display: block !important;
+  color: #d9c6f5 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  left: calc(var(--ox) + 600 * var(--u)) !important;
+  top: calc(26 * var(--u)) !important;
+  width: calc(330 * var(--u)) !important;
+  height: calc(190 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(96 * var(--u)) !important;
+  height: calc(144 * var(--u)) !important;
+}
+
+/* ============ row rule, final, his words ============
+   the row nearest each player holds spells and traps, the row nearest the
+   divider holds monsters. Bottom to top: player bar, player spells, player
+   monsters, divider, foe monsters, foe spells, foe bar. */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot:nth-child(n) {
+  top: calc(var(--oy) + 801.6 * var(--u)) !important;
+  height: calc(263.7 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot:nth-child(n) {
+  top: calc(var(--oy) + 1092.7 * var(--u)) !important;
+  height: calc(239.4 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot:nth-child(n) {
+  top: calc(var(--oy) + 522.1 * var(--u)) !important;
+  height: calc(246.8 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot:nth-child(n) {
+  top: calc(var(--oy) + 256.3 * var(--u)) !important;
+  height: calc(237.3 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p1 .slot :is(.card,.minion,.setcard) { width: calc(154.0 * var(--u)) !important; height: calc(231.0 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p1 .slot :is(.card,.minion,.setcard) { width: calc(146.8 * var(--u)) !important; height: calc(220.2 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot :is(.card,.minion,.setcard) { width: calc(151.4 * var(--u)) !important; height: calc(227.1 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot :is(.card,.minion,.setcard) { width: calc(145.5 * var(--u)) !important; height: calc(218.3 * var(--u)) !important; }
+
+/* ============ the opponent's cards, sized up ============
+   the panel now spans the band, with the portrait, name and LP on the left and
+   their hand inside it on the right, and their field cards are matched to the
+   player's so neither side reads smaller. */
+html[data-p916="on"] #screen-game #bar-p2 {
+  left: calc(var(--ox) + 16 * var(--u)) !important;
+  top: calc(14 * var(--u)) !important;
+  width: calc(1048 * var(--u)) !important;
+  height: calc(276 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  left: calc(18 * var(--u)) !important; top: calc(18 * var(--u)) !important;
+  width: calc(190 * var(--u)) !important; height: calc(190 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-id {
+  left: calc(220 * var(--u)) !important; top: calc(22 * var(--u)) !important;
+  width: calc(300 * var(--u)) !important;
+  font-size: calc(50 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-track {
+  left: calc(220 * var(--u)) !important; top: calc(88 * var(--u)) !important;
+  width: calc(300 * var(--u)) !important; height: calc(56 * var(--u)) !important;
+  font-size: calc(40 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-meta {
+  left: calc(220 * var(--u)) !important; top: calc(158 * var(--u)) !important;
+  font-size: calc(36 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  left: calc(var(--ox) + 556 * var(--u)) !important;
+  top: calc(28 * var(--u)) !important;
+  width: calc(430 * var(--u)) !important;
+  height: calc(240 * var(--u)) !important;
+  gap: calc(8 * var(--u)) !important;
+  justify-content: flex-start !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(78 * var(--u)) !important;
+  height: calc(117 * var(--u)) !important;
+  border-radius: calc(8 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #gy-p2 {
+  left: calc(var(--ox) + 996 * var(--u)) !important;
+  top: calc(40 * var(--u)) !important;
+  width: calc(90 * var(--u)) !important;
+  height: calc(135 * var(--u)) !important;
+}
+/* their field cards match the player's, row for row */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #mon-p2 .slot :is(.card,.minion,.setcard) { width: calc(154.0 * var(--u)) !important; height: calc(231.0 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #st-p2 .slot :is(.card,.minion,.setcard) { width: calc(146.8 * var(--u)) !important; height: calc(220.2 * var(--u)) !important; }
+
+/* ===== the opponent panel, final arrangement =====
+   portrait in its own square on the right, LP and its bar directly under the
+   portrait, the name and the deck and grave counts beside them, and their hand
+   as readable backs on the left. All of it inside the band, above the board. */
+html[data-p916="on"] #screen-game #bar-p2 {
+  left: calc(var(--ox) + 16 * var(--u)) !important;
+  top: calc(10 * var(--u)) !important;
+  width: calc(1048 * var(--u)) !important;
+  height: calc(330 * var(--u)) !important;
+  padding: 0 !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  position: absolute !important;
+  left: calc(820 * var(--u)) !important;
+  top: calc(18 * var(--u)) !important;
+  width: calc(206 * var(--u)) !important;
+  height: calc(206 * var(--u)) !important;
+  border-radius: calc(12 * var(--u)) !important;
+  border: calc(2 * var(--u)) solid rgba(226, 186, 108, .6) !important;
+  background: radial-gradient(circle at 50% 45%, rgba(90, 50, 140, .8), rgba(20, 10, 36, .95)) !important;
+  box-sizing: border-box !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-track {
+  position: absolute !important;
+  left: calc(796 * var(--u)) !important;
+  top: calc(238 * var(--u)) !important;
+  width: calc(254 * var(--u)) !important;
+  height: calc(62 * var(--u)) !important;
+  font-size: calc(38 * var(--u)) !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-id {
+  position: absolute !important;
+  left: calc(300 * var(--u)) !important;
+  top: calc(40 * var(--u)) !important;
+  width: calc(470 * var(--u)) !important;
+  font-size: calc(46 * var(--u)) !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-meta {
+  position: absolute !important;
+  left: calc(300 * var(--u)) !important;
+  top: calc(150 * var(--u)) !important;
+  width: calc(470 * var(--u)) !important;
+  font-size: calc(34 * var(--u)) !important;
+  text-align: right !important;
+  display: block !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  left: calc(var(--ox) + 26 * var(--u)) !important;
+  top: calc(40 * var(--u)) !important;
+  width: calc(560 * var(--u)) !important;
+  height: calc(250 * var(--u)) !important;
+  justify-content: flex-start !important;
+  gap: calc(9 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(116 * var(--u)) !important;
+  height: calc(174 * var(--u)) !important;
+  border-radius: calc(9 * var(--u)) !important;
+  border: calc(1.5 * var(--u)) solid rgba(255, 214, 140, .6) !important;
+}
+
+/* the portrait square is where the opponent's action plays, so it takes the
+   panel's full height instead of sitting as a thumbnail beside the name */
+html[data-p916="on"] #screen-game #bar-p2 {
+  top: calc(4 * var(--u)) !important;
+  height: calc(352 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  left: calc(742 * var(--u)) !important;
+  top: calc(12 * var(--u)) !important;
+  width: calc(266 * var(--u)) !important;
+  height: calc(266 * var(--u)) !important;
+  border-radius: calc(14 * var(--u)) !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face svg { width: 100% !important; height: 100% !important; }
+html[data-p916="on"] #screen-game #bar-p2 .lb-track {
+  left: calc(700 * var(--u)) !important;
+  top: calc(288 * var(--u)) !important;
+  width: calc(350 * var(--u)) !important;
+  height: calc(52 * var(--u)) !important;
+  font-size: calc(34 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-id {
+  left: calc(320 * var(--u)) !important;
+  top: calc(46 * var(--u)) !important;
+  width: calc(360 * var(--u)) !important;
+  font-size: calc(46 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-meta {
+  left: calc(320 * var(--u)) !important;
+  top: calc(150 * var(--u)) !important;
+  width: calc(360 * var(--u)) !important;
+  font-size: calc(34 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  left: calc(var(--ox) + 30 * var(--u)) !important;
+  top: calc(34 * var(--u)) !important;
+  width: calc(280 * var(--u)) !important;
+  height: calc(240 * var(--u)) !important;
+  gap: calc(8 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(98 * var(--u)) !important;
+  height: calc(147 * var(--u)) !important;
+}
+
+/* the backs read as cards: 52x79 instead of 35x53, with the count carrying the
+   rest, and the name and counts sit in their own column beside the portrait */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  left: calc(var(--ox) + 22 * var(--u)) !important;
+  top: calc(28 * var(--u)) !important;
+  width: calc(460 * var(--u)) !important;
+  height: calc(250 * var(--u)) !important;
+  gap: calc(10 * var(--u)) !important;
+  justify-content: flex-start !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  width: calc(145 * var(--u)) !important;
+  height: calc(218 * var(--u)) !important;
+  border-radius: calc(11 * var(--u)) !important;
+  border: calc(2 * var(--u)) solid rgba(255, 214, 140, .65) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-id {
+  left: calc(520 * var(--u)) !important;
+  top: calc(30 * var(--u)) !important;
+  width: calc(210 * var(--u)) !important;
+  font-size: calc(44 * var(--u)) !important;
+  text-align: right !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-meta {
+  left: calc(500 * var(--u)) !important;
+  top: calc(120 * var(--u)) !important;
+  width: calc(230 * var(--u)) !important;
+  font-size: calc(32 * var(--u)) !important;
+  text-align: right !important;
+  line-height: 1.35 !important;
+}
+
+/* 1. the LP bar lives inside the panel, under the portrait, as wide as the square */
+html[data-p916="on"] #screen-game #bar-p2 { height: calc(372 * var(--u)) !important; }
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  top: calc(14 * var(--u)) !important;
+  height: calc(266 * var(--u)) !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-track {
+  left: calc(742 * var(--u)) !important;
+  top: calc(292 * var(--u)) !important;
+  width: calc(266 * var(--u)) !important;
+  height: calc(52 * var(--u)) !important;
+  font-size: calc(36 * var(--u)) !important;
+  border-radius: calc(8 * var(--u)) !important;
+  box-sizing: border-box !important;
+}
+/* 2. a real portrait in the square, from his own foe art, until the live foe
+   portrait is wired into this element */
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  background-image: url(../img/foes/artemis-base.webp) !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face svg { display: none !important; }
+
+/* 3. the band between the hand strip and the player bar is gone: the strip takes
+   it and the cards grow into it, and the bar sits on the screen's bottom edge */
+html[data-p916="on"] { --hud-top: calc(var(--oy) + 1822 * var(--u)) !important; }
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 {
+  top: calc(var(--oy) + 1356 * var(--u)) !important;
+  height: calc(454 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(266 * var(--u)) !important;
+  height: calc(400 * var(--u)) !important;
+  margin: 0 calc(-70 * var(--u)) 0 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview {
+  top: calc(var(--oy) + 1356 * var(--u)) !important;
+  height: calc(454 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-preview .pv-face {
+  width: calc(250 * var(--u)) !important;
+  height: calc(375 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #hand-p1 .card {
+  width: calc(252 * var(--u)) !important;
+  height: calc(378 * var(--u)) !important;
+}
+
+/* the foe backs keep the card aspect (145x218u) and overlap like a held hand
+   instead of being squashed to 93u wide by the container */
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  gap: 0 !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back {
+  flex: 0 0 auto !important;
+  width: calc(145 * var(--u)) !important;
+  height: calc(218 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand .bh-back + .bh-back {
+  margin-left: calc(-65 * var(--u)) !important;
+}
+html[data-p916="on"] :is(#screen-game,#screen-deck,#peek) #b916-foehand {
+  direction: ltr !important;
+  width: calc(500 * var(--u)) !important;
+}
+
+/* the square now holds the live foe portrait: his ui.js writes #foe-face-img
+   with the current foe's pose, so the stand-in art goes and the image fills
+   the square. A missing pose is caught in js/foe-face-extra.js and falls back
+   to that foe's base, never to the arena icon. */
+html[data-p916="on"] #screen-game #bar-p2 .lb-face {
+  background-image: none !important;
+  overflow: hidden !important;
+}
+html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: 50% 18% !important;
+  border-radius: calc(10 * var(--u)) !important;
+}

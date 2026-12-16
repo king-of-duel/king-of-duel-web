@@ -1,0 +1,1826 @@
+/* Loaded last, after stage.css: the duel screen is his painting. */
+/* =========================================================================
+   HIS BOARD, MAPPED.
+   The duel screen is his painting, whole and undistorted, centred inside the
+   screen: --bw/--bh are its fitted box and every zone is placed as a fraction
+   of that box, so the mapping holds at any aspect. The strips either side of
+   the painting are the same painting, blurred, so the screen is never bare.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game {
+    --br: 1.7768;                       /* his board's own aspect, 1672 x 941 */
+    --bw: min(100vw, calc(100vh * var(--br)));
+    --bh: calc(var(--bw) / var(--br));
+    --bx: calc((100vw - var(--bw)) / 2);
+    --by: calc((100vh - var(--bh)) / 2);
+    background: #05070d;
+    overflow: hidden;
+  }
+  /* the strips: the same painting, softened, so nothing is bare */
+  html[data-land="on"] #screen-game::before {
+    content: ""; position: fixed; inset: -4%; z-index: 0; pointer-events: none;
+    background: url(../img/board/duel-board.webp) center center / cover no-repeat;
+    filter: blur(22px) brightness(.5) saturate(.8);
+  }
+  /* his board, whole, at its own aspect */
+  html[data-land="on"] #screen-game #board-img {
+    position: fixed; z-index: 0; pointer-events: none;
+    left: var(--bx); top: var(--by); width: var(--bw); height: var(--bh);
+    display: block; object-fit: contain;
+    /* the slab's own shadow onto what sits behind it: the painting already
+       carries its stone fascia, bevel and side walls, so the only thing it
+       cannot paint is the shadow it would cast on the room behind */
+    box-shadow: 0 6px 34px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .5);
+  }
+  html[data-land="on"] #screen-game #board-wrap,
+  html[data-land="on"] #screen-game .field,
+  html[data-land="on"] #screen-game .field-inner,
+  html[data-land="on"] #screen-game .field-deck {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+  }
+  html[data-land="on"] #screen-game .field-img,
+  html[data-land="on"] #screen-game #arena-plate,
+  html[data-land="on"] #screen-game #arena-sky,
+  html[data-land="on"] #screen-game .board-plate,
+  html[data-land="on"] #screen-game .board-plate::after,
+  html[data-land="on"] #screen-game .build-stamp,
+  html[data-land="on"] #screen-game #medal,
+  html[data-land="on"] #screen-game #log-panel,
+  html[data-land="on"] #screen-game #controls #phase-bar { display: none !important; }
+
+  /* the four rows of five, measured off his painting cell by cell.
+     His top field is narrower than his bottom one (the board recedes), so each
+     row carries its own left and width rather than sharing one grid:
+       top block    x 0.235 .. 0.795,  rows y 0.150..0.262 and 0.269..0.402
+       bottom block x 0.148 .. 0.846,  rows y 0.514..0.659 and 0.659..0.798 */
+  html[data-land="on"] #screen-game .zones {
+    position: fixed !important; transform: none !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important;
+    display: block !important; background: none !important; border: 0 !important;
+  }
+  html[data-land="on"] #screen-game #st-p2,
+  html[data-land="on"] #screen-game #mon-p2,
+  html[data-land="on"] #screen-game #mon-p1,
+  html[data-land="on"] #screen-game #st-p1 {
+    position: fixed !important; margin: 0 !important; padding: 0 !important;
+    display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: .55% !important; row-gap: 0 !important;
+    top: auto !important; bottom: auto !important; right: auto !important;
+  }
+  html[data-land="on"] #screen-game #st-p2 {
+    left: calc(var(--bx) + var(--bw) * .238) !important;
+    width: calc(var(--bw) * .563) !important;
+    top: calc(var(--by) + var(--bh) * .159) !important; height: calc(var(--bh) * .088) !important;
+  }
+  html[data-land="on"] #screen-game #mon-p2 {
+    left: calc(var(--bx) + var(--bw) * .238) !important;
+    width: calc(var(--bw) * .563) !important;
+    top: calc(var(--by) + var(--bh) * .247) !important; height: calc(var(--bh) * .098) !important;
+  }
+  html[data-land="on"] #screen-game #mon-p1 {
+    left: calc(var(--bx) + var(--bw) * .170) !important;
+    width: calc(var(--bw) * .678) !important;
+    top: calc(var(--by) + var(--bh) * .514) !important; height: calc(var(--bh) * .144) !important;
+  }
+  html[data-land="on"] #screen-game #st-p1 {
+    left: calc(var(--bx) + var(--bw) * .170) !important;
+    width: calc(var(--bw) * .678) !important;
+    top: calc(var(--by) + var(--bh) * .658) !important; height: calc(var(--bh) * .138) !important;
+  }
+  /* every row renders exactly five children, a slot or a card per cell, so a
+     card's child index is its cell index */
+  html[data-land="on"] #screen-game .zones > .slot { grid-row: 1 !important; }
+  html[data-land="on"] #screen-game .zones .minion,
+  html[data-land="on"] #screen-game .zones .setcard {
+    position: relative !important; inset: auto !important;
+    /* a definite box: with height:auto the card's own container query resolved
+       against the row's height and laid the face out wide */
+    aspect-ratio: 1024 / 1536 !important;
+    width: calc(var(--bw) * .1030) !important;
+    height: calc(var(--bw) * .1545) !important;
+    max-width: none !important; max-height: none !important;
+    align-self: end !important; justify-self: start !important;
+    margin: 0 0 1% 0 !important; transform: none !important;
+  }
+  html[data-land="on"] #screen-game .zones > .slot > .minion,
+  html[data-land="on"] #screen-game .zones > .slot > .setcard {
+    position: absolute !important;
+    left: 2% !important; right: auto !important;
+    bottom: 1% !important; top: auto !important;
+    width: 96% !important;
+  }
+  html[data-land="on"] #screen-game .zones > .minion,
+  html[data-land="on"] #screen-game .zones > .setcard {
+    grid-row: 1 !important;
+    align-self: end !important; justify-self: start !important;
+    position: relative !important; inset: auto !important;
+    /* a definite box, and flex:0 0 auto so no row can stretch it: with
+       height:auto the card's own container query took the row's height and
+       painted the face wide */
+    width: calc(var(--bw) * .1030) !important;
+    height: calc(var(--bw) * .1545) !important;
+    aspect-ratio: 1024 / 1536 !important;
+    flex: 0 0 auto !important;
+    /* the card must be its own container: otherwise its cq units resolve
+       against the row and the face lays itself out at the row's size */
+    container-type: size !important;
+    /* the face's parts are absolutely positioned inside the card; as flex items
+       they stacked in flow order and pushed the name band and stats out */
+    display: block !important;
+    max-width: none !important; max-height: none !important;
+    margin: 0 0 1% 0 !important; transform: none !important;
+  }
+  html[data-land="on"] #screen-game .zones > .minion:nth-child(1), .zones > .setcard:nth-child(1) { grid-column: 1 !important; }
+  html[data-land="on"] #screen-game .zones > .minion:nth-child(2), .zones > .setcard:nth-child(2) { grid-column: 2 !important; }
+  html[data-land="on"] #screen-game .zones > .minion:nth-child(3), .zones > .setcard:nth-child(3) { grid-column: 3 !important; }
+  html[data-land="on"] #screen-game .zones > .minion:nth-child(4), .zones > .setcard:nth-child(4) { grid-column: 4 !important; }
+  html[data-land="on"] #screen-game .zones > .minion:nth-child(5), .zones > .setcard:nth-child(5) { grid-column: 5 !important; }
+  html[data-land="on"] #screen-game .zones > .slot.hot,
+  html[data-land="on"] #screen-game .zones > .slot.drop {
+    box-shadow: 0 0 0 2px rgba(255, 214, 140, .9), 0 0 18px rgba(255, 200, 110, .55) !important;
+  }
+
+  /* --- the two player blocks on his circles and his bars --- */
+  html[data-land="on"] #screen-game .lifebar {
+    position: fixed !important; margin: 0; padding: 0; direction: ltr;
+    display: flex; align-items: center; gap: 0;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    transform: none !important; z-index: 30;
+  }
+  html[data-land="on"] #screen-game #bar-p2 {
+    left: calc(var(--bx) + var(--bw) * .011) !important; top: calc(var(--by) + var(--bh) * .008) !important;
+    width: calc(var(--bw) * .250) !important; height: calc(var(--bh) * .082) !important;
+    right: auto !important; bottom: auto !important;
+  }
+  html[data-land="on"] #screen-game #bar-p1 {
+    left: calc(var(--bx) + var(--bw) * .011) !important; top: calc(var(--by) + var(--bh) * .816) !important;
+    width: calc(var(--bw) * .250) !important; height: calc(var(--bh) * .082) !important;
+    right: auto !important; bottom: auto !important;
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-face { width: calc(var(--bh) * .082); height: calc(var(--bh) * .082); flex: 0 0 auto; }
+  html[data-land="on"] #screen-game .lifebar .lb-id,
+  html[data-land="on"] #screen-game .lifebar .lb-meta { display: none; }
+  html[data-land="on"] #screen-game .lifebar .lb-track {
+    margin-inline-start: calc(var(--bw) * .093); width: calc(var(--bw) * .157); height: calc(var(--bh) * .048);
+    border-radius: 8px; overflow: hidden; flex: 0 0 auto;
+    background: linear-gradient(180deg, rgba(8, 6, 12, .55), rgba(2, 2, 6, .6));
+    box-shadow: inset 0 0 0 1px rgba(255, 214, 140, .45), inset 0 2px 6px rgba(0, 0, 0, .7);
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-num { font-size: clamp(10px, 1.75vh, 16px); }
+
+  /* --- the two graveyards in his stacked purple panels --- */
+  html[data-land="on"] #screen-game .grave-zone {
+    display: flex !important; position: fixed !important; z-index: 22;
+    flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    width: calc(var(--bw) * .149) !important; left: calc(var(--bx) + var(--bw) * .014) !important;
+  }
+  html[data-land="on"] #screen-game #gy-p2 { top: calc(var(--by) + var(--bh) * .255) !important; height: calc(var(--bh) * .128) !important; }
+  html[data-land="on"] #screen-game #gy-p1 { top: calc(var(--by) + var(--bh) * .392) !important; height: calc(var(--bh) * .128) !important; }
+  html[data-land="on"] #screen-game .grave-zone {
+    overflow: visible !important; gap: 0 !important; position: fixed !important;
+    display: block !important; padding: 0 !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-count {
+    position: absolute !important; top: 1px !important; right: 7px !important; left: auto !important;
+    z-index: 5;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    position: absolute !important; top: auto !important; bottom: 1px !important;
+    left: 0 !important; right: 0 !important; text-align: center; z-index: 5;
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.9);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-count { display: none !important; }
+  /* the cards that are in the grave, their own art and name */
+  html[data-land="on"] #screen-game .grave-zone .gy-stack {
+    position: absolute !important;
+    left: 7px !important; right: 7px !important; top: 3px !important; bottom: 18px !important;
+    width: auto !important; max-height: none !important; aspect-ratio: auto !important;
+    transform: none !important; display: flex !important; gap: 4px; align-items: stretch;
+    justify-content: center; z-index: 3;
+  }
+  /* the old face-down stack laid every child on top of the last: these are
+     separate cards side by side now */
+  html[data-land="on"] #screen-game .grave-zone .gy-stack > * {
+    position: static !important; inset: auto !important;
+    width: auto !important; height: auto !important; border: 0 !important;
+  }
+  html[data-land="on"] #screen-game .gy-card {
+    display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; max-width: 34%;
+    border-radius: 5px; overflow: hidden; background: rgba(6, 4, 10, .8);
+    box-shadow: 0 0 0 1px rgba(226, 186, 108, .55), 0 2px 6px rgba(0, 0, 0, .6);
+  }
+  html[data-land="on"] #screen-game .gy-card img {
+    width: 100%; flex: 1 1 0; min-height: 0; height: auto; object-fit: cover; display: block;
+  }
+  html[data-land="on"] #screen-game .gy-card b {
+    display: block; flex: 0 0 auto; font-size: clamp(7px, 1.15vh, 10px); line-height: 1.2; font-weight: 700;
+    color: #ffe6ad; text-align: center; padding: 1px 2px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; background: rgba(4, 3, 8, .85);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap { font-size: clamp(8px, 1.3vh, 12px); color: #e6cf9a; }
+  html[data-land="on"] #screen-game .grave-zone .gy-count { font-size: clamp(12px, 2.1vh, 20px); color: #ffe6ad; }
+
+  /* --- exactly two buttons, in his right-hand column --- */
+  html[data-land="on"] #screen-game #controls { position: fixed; inset: 0; padding: 0; background: none; border: 0; pointer-events: none; }
+  html[data-land="on"] #screen-game #controls .ctl-row {
+    position: static !important; display: block !important; transform: none !important;
+    left: auto !important; top: auto !important; width: 100% !important; height: 100% !important;
+  }
+  html[data-land="on"] #screen-game #controls .ctl { display: none !important; }
+  html[data-land="on"] #screen-game #controls #btn-phase,
+  html[data-land="on"] #screen-game #controls #btn-end {
+    display: flex !important; align-items: center; justify-content: center; text-align: center;
+    position: fixed !important; pointer-events: auto;
+    left: calc(var(--bx) + var(--bw) * .880) !important; width: calc(var(--bw) * .107) !important;
+    padding: 0 4px !important; line-height: 1.2 !important; border-radius: 12px;
+  }
+  html[data-land="on"] #screen-game #controls #btn-phase {
+    top: calc(var(--by) + var(--bh) * .383) !important; height: calc(var(--bh) * .124) !important;
+    font-size: clamp(11px, 1.9vh, 17px) !important; font-weight: 800;
+    background: linear-gradient(180deg, #ffd98a, #b8761a) !important; color: #1d1405 !important;
+    border: 1px solid rgba(255, 220, 150, .8) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .5);
+  }
+  html[data-land="on"] #screen-game #controls #btn-end {
+    top: calc(var(--by) + var(--bh) * .643) !important; height: calc(var(--bh) * .210) !important;
+    font-size: clamp(11px, 1.8vh, 16px) !important; font-weight: 800;
+    white-space: normal !important;
+    background: linear-gradient(180deg, #3b2a5a, #1a1030) !important; color: #f2e2b8 !important;
+    border: 1px solid rgba(226, 186, 108, .55) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .5), inset 0 0 18px rgba(150, 110, 220, .25);
+  }
+  html[data-land="on"] #screen-game #controls #prompt.on {
+    position: fixed !important; left: calc(var(--bx) + var(--bw) * .872) !important;
+    top: calc(var(--by) + var(--bh) * .117) !important; right: auto !important; bottom: auto !important;
+    width: calc(var(--bw) * .116) !important; height: auto !important;
+    font-size: clamp(10px, 1.6vh, 14px); padding: 8px 6px; z-index: 45;
+  }
+
+  /* --- the hand in his curved frame --- */
+  html[data-land="on"] #screen-game #hand-p1 {
+    position: fixed !important; left: calc(var(--bx) + var(--bw) * .245) !important;
+    top: calc(var(--by) + var(--bh) * .764) !important;
+    width: calc(var(--bw) * .598) !important; height: calc(var(--bh) * .220) !important;
+    right: auto !important; bottom: auto !important;
+    display: flex; align-items: flex-end; justify-content: space-evenly; gap: 0;
+    padding: 0; background: none !important; border: 0 !important; z-index: 35;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    box-shadow: none !important; filter: none !important;
+  }
+  html[data-land="on"] #screen-game #hand-p1::before,
+  html[data-land="on"] #screen-game #hand-p1::after { content: none !important; display: none !important; }
+  html[data-land="on"] #screen-game #hand-p1 .card {
+    height: 100% !important; width: auto !important; aspect-ratio: 875 / 1313;
+    flex: 0 0 auto; margin: 0 !important;
+  }
+
+  /* --- the sheet in his tall top-right panel --- */
+  html[data-land="on"] #screen-game #peek {
+    position: fixed !important; left: calc(var(--bx) + var(--bw) * .880) !important;
+    top: calc(var(--by) + var(--bh) * .117) !important;
+    width: calc(var(--bw) * .107) !important; height: calc(var(--bh) * .242) !important;
+    right: auto !important; bottom: auto !important; transform: none !important; margin: 0; z-index: 25;
+  }
+  html[data-land="on"] #screen-game #peek .pk { height: 100%; overflow: hidden; }
+}
+
+/* a card element inside the victory or zoom layer must never paint until the
+   layer is on: at a wide aspect it was covering the whole board */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #victory:not(.on),
+  html[data-land="on"] #screen-game #zoom:not(.on),
+  html[data-land="on"] #screen-game #peek:not(.on) { display: none !important; }
+}
+
+/* nothing of the old drawn field may paint under his board: the painted field
+   image, the plate, the sky, the watermarks and the fallback stones */
+@media (orientation: landscape) {
+  html[data-land="on"][data-arena] #screen-game .field-img,
+  html[data-land="on"][data-arena] #screen-game .board-plate,
+  html[data-land="on"][data-arena] #screen-game #arena-plate,
+  html[data-land="on"][data-arena] #screen-game #arena-sky,
+  html[data-land="on"][data-arena] #screen-game .zone-watermark,
+  html[data-land="on"][data-arena] #screen-game .field-stone,
+  html[data-land="on"][data-arena] #screen-game .field-deck::before,
+  html[data-land="on"][data-arena] #screen-game .field-deck::after,
+  html[data-land="on"][data-arena] #screen-game #board-wrap::before,
+  html[data-land="on"][data-arena] #screen-game #board-wrap::after {
+    display: none !important; background: none !important; content: none !important;
+  }
+}
+
+
+
+/* --- the two player blocks sit exactly on his own circles and bars --- */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .lifebar {
+    left: var(--bx) !important; right: auto !important; bottom: auto !important;
+    width: calc(var(--bw) * .300) !important; height: calc(var(--bh) * .190) !important;
+    padding: 0 !important; margin: 0 !important; display: block !important;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    transform: none !important; direction: ltr; z-index: 30;
+  }
+  html[data-land="on"] #screen-game #bar-p2,
+  html[data-land="on"] #screen-game #bar-p1 {
+    left: var(--bx) !important; right: auto !important;
+    width: calc(var(--bw) * .300) !important; height: calc(var(--bh) * .190) !important;
+  }
+  html[data-land="on"] #screen-game #bar-p2 { top: var(--by) !important; }
+  html[data-land="on"] #screen-game #bar-p1 { top: calc(var(--by) + var(--bh) * .775) !important; }
+
+  /* his painted circle is the portrait: the face fills it, round */
+  html[data-land="on"] #screen-game .lifebar .lb-face {
+    position: absolute !important; left: calc(var(--bw) * .0092) !important;
+    top: calc(var(--bh) * .0155) !important;
+    width: calc(var(--bw) * .086) !important; height: calc(var(--bw) * .086) !important;
+    border-radius: 50% !important; overflow: hidden; box-shadow: none !important;
+    background: none !important; flex: none;
+  }
+  html[data-land="on"] #screen-game #bar-p1 .lb-face { top: calc(var(--bh) * .008) !important; }
+  html[data-land="on"] #screen-game .lifebar .lb-face svg,
+  html[data-land="on"] #screen-game .lifebar .lb-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* his red / blue hexagon is the bar; the fill drains over it */
+  html[data-land="on"] #screen-game .lifebar .lb-track {
+    position: absolute !important; left: calc(var(--bw) * .0966) !important;
+    top: calc(var(--bh) * .045) !important;
+    width: calc(var(--bw) * .147) !important; height: calc(var(--bh) * .090) !important;
+    border-radius: 8px; overflow: hidden; margin: 0 !important;
+    background: none !important; box-shadow: none !important; flex: none;
+  }
+  html[data-land="on"] #screen-game #bar-p1 .lb-track { top: calc(var(--bh) * .033) !important; height: calc(var(--bh) * .094) !important; }
+  html[data-land="on"] #screen-game .lifebar .lb-fill { box-shadow: none !important; border-radius: 6px; }
+  html[data-land="on"] #screen-game #bar-p2 .lb-fill {
+    background: linear-gradient(180deg, rgba(255, 120, 80, .42), rgba(190, 40, 14, .62)) !important;
+  }
+  html[data-land="on"] #screen-game #bar-p1 .lb-fill {
+    background: linear-gradient(180deg, rgba(120, 200, 255, .40), rgba(24, 80, 200, .62)) !important;
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-num {
+    font-size: clamp(13px, 2.4vh, 21px); color: #fff8ea;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .7);
+  }
+
+  /* the deck count reads in his thin strip under the bar */
+  html[data-land="on"] #screen-game .lifebar .lb-meta {
+    display: flex !important; align-items: center; position: absolute !important;
+    left: calc(var(--bw) * .100) !important; top: calc(var(--bh) * .138) !important;
+    height: calc(var(--bh) * .040) !important; transform: none !important;
+    margin: 0 !important; padding: 0 !important; gap: 0 !important; z-index: 3;
+  }
+  html[data-land="on"] #screen-game #bar-p1 .lb-meta { top: calc(var(--bh) * .133) !important; }
+  html[data-land="on"] #screen-game .lifebar .lb-chip:not(:has(#deck-p1)):not(:has(#deck-p2)) { display: none !important; }
+  html[data-land="on"] #screen-game .lifebar .lb-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: clamp(9px, 1.5vh, 13px); line-height: 1; font-weight: 800;
+    color: #f0d9a4; background: none; border: 0; padding: 0; white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-chip b { color: #ffe6ad; font-size: 1.1em; }
+
+  /* his two stacked sub-frames carry the graveyard labels */
+  html[data-land="on"] #screen-game .grave-zone {
+    overflow: visible !important; gap: 0 !important; position: fixed !important;
+    display: block !important; padding: 0 !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-count {
+    position: absolute !important; top: 1px !important; right: 7px !important; left: auto !important;
+    z-index: 5;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    position: absolute !important; top: auto !important; bottom: 1px !important;
+    left: 0 !important; right: 0 !important; text-align: center; z-index: 5;
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.9);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-count { display: none !important; }
+  /* the cards that are in the grave, their own art and name */
+  html[data-land="on"] #screen-game .grave-zone .gy-stack {
+    position: absolute !important;
+    left: 7px !important; right: 7px !important; top: 3px !important; bottom: 18px !important;
+    width: auto !important; max-height: none !important; aspect-ratio: auto !important;
+    transform: none !important; display: flex !important; gap: 4px; align-items: stretch;
+    justify-content: center; z-index: 3;
+  }
+  /* the old face-down stack laid every child on top of the last: these are
+     separate cards side by side now */
+  html[data-land="on"] #screen-game .grave-zone .gy-stack > * {
+    position: static !important; inset: auto !important;
+    width: auto !important; height: auto !important; border: 0 !important;
+  }
+  html[data-land="on"] #screen-game .gy-card {
+    display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; max-width: 34%;
+    border-radius: 5px; overflow: hidden; background: rgba(6, 4, 10, .8);
+    box-shadow: 0 0 0 1px rgba(226, 186, 108, .55), 0 2px 6px rgba(0, 0, 0, .6);
+  }
+  html[data-land="on"] #screen-game .gy-card img {
+    width: 100%; flex: 1 1 0; min-height: 0; height: auto; object-fit: cover; display: block;
+  }
+  html[data-land="on"] #screen-game .gy-card b {
+    display: block; flex: 0 0 auto; font-size: clamp(7px, 1.15vh, 10px); line-height: 1.2; font-weight: 700;
+    color: #ffe6ad; text-align: center; padding: 1px 2px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; background: rgba(4, 3, 8, .85);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    font-size: clamp(9px, 1.5vh, 13px); color: #f0d9a4 !important;
+    -webkit-text-fill-color: #f0d9a4 !important; background: none !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-count {
+    font-size: clamp(13px, 2.3vh, 22px); color: #ffe6ad !important;
+    -webkit-text-fill-color: #ffe6ad !important; background: none !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+  }
+}
+
+/* the grave tile: the painting as the face, its name burned into the bottom
+   of the picture so both read at hand size */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .grave-zone .gy-card {
+    position: relative !important; overflow: hidden !important;
+    border-radius: 5px; background: #0a0710;
+    box-shadow: 0 0 0 1px rgba(226, 186, 108, .6), 0 2px 7px rgba(0, 0, 0, .65);
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-card img {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important;
+    object-fit: cover !important; object-position: 50% 40% !important; display: block !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-card b {
+    position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    z-index: 2 !important; display: block !important;
+    font-size: clamp(7px, 1.15vh, 10px) !important; line-height: 1.15 !important; font-weight: 800 !important;
+    color: #ffe9bd !important; -webkit-text-fill-color: #ffe9bd !important;
+    text-align: center !important; padding: 8px 2px 2px !important;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(4, 3, 8, .88) 62%, rgba(4, 3, 8, .96) 100%) !important;
+    white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  }
+}
+
+/* the pink slab: the trap kind-tag was stretching over the whole card. His own
+   crown emblem in the circle and the type marks already say what the card is,
+   so the tag is not drawn. */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .card .c-kindtag { display: none !important; }
+}
+
+/* his card back fills whatever holds it: the field slot or the opponent's hand */
+.card-back-img,
+#screen-game .zones > .minion.facedown .card-back-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  border-radius: inherit;
+}
+
+
+/* the phase announcement was landing across the middle of his cells */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .fx-phase,
+  html[data-land="on"] #screen-game #fx-phase {
+    position: fixed !important;
+    left: auto !important; right: calc(var(--bx) + var(--bw) * .012) !important;
+    top: calc(var(--by) + var(--bh) * .60) !important;
+    bottom: auto !important;
+    transform: none !important;
+    max-width: calc(var(--bw) * .20) !important;
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+    opacity: .92 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* the controls row was covering the whole screen and would have swallowed
+   every tap on the field: only the buttons take the pointer */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .ctl-row {
+    pointer-events: none !important;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+  }
+  html[data-land="on"] #screen-game .ctl-row > button {
+    pointer-events: auto !important;
+  }
+}
+
+/* =========================================================================
+   2110 — one card face everywhere, and every row on its own line.
+   The face itself is the hand card's: .card with his frame, the name band at
+   the top, the painting in the frame's opening, the two plates under it. The
+   field card is the same element and the same rules, only smaller, so there is
+   one face to keep right.
+   What was wrong on the field was placement, not the face:
+   - each row's grid sized its single implicit row to the card's own height, so
+     the row overflowed its painted cell and the cards hung into the row below;
+     align-content:end pins every row's cards to that row's bottom edge, so all
+     five in a row stand on the same line.
+   - the front rows painted over the monster rows behind them; the monster rows
+     now sit above the set rows in paint order.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #st-p2,
+  html[data-land="on"] #screen-game #mon-p2,
+  html[data-land="on"] #screen-game #mon-p1,
+  html[data-land="on"] #screen-game #st-p1 {
+    /* the row is exactly the painted cell: grid-auto-rows:100% keeps the single
+       implicit row at the cell's height, so align-items:end stands every card on
+       that cell's bottom edge and lets it rise above the cell instead of the
+       row growing to the card and dropping the card into the row below */
+    grid-auto-rows: 100% !important;
+    /* the rows clipped their own children, so a card standing on the cell's
+       bottom edge lost everything above the cell's top edge and only its lower
+       part painted: the field card looked like a different face from the hand
+       card. A row must let its cards rise above it. */
+    overflow: visible !important;
+    align-content: end !important;
+    align-items: end !important;
+  }
+  html[data-land="on"] #screen-game #mon-p1,
+  html[data-land="on"] #screen-game #mon-p2 { z-index: 4 !important; }
+  html[data-land="on"] #screen-game #st-p1,
+  html[data-land="on"] #screen-game #st-p2 { z-index: 3 !important; }
+
+  /* the face's parts are absolutely positioned inside the card; a card that is
+     laid out as a flex column instead stacks them in flow order, which is what
+     made a field card read as a different face from the hand card. Every field
+     card, inside a slot or not, is a block container and its own size container
+     so the one face lays out the same way at any size. */
+  html[data-land="on"] #screen-game .zones .minion,
+  html[data-land="on"] #screen-game .zones .setcard {
+    display: block !important;
+    container-type: size !important;
+  }
+
+  /* a monster stands on its cell's bottom edge, as wide as the cell, and rises
+     above it in its own shape */
+  html[data-land="on"] #screen-game .zones > .minion,
+  html[data-land="on"] #screen-game .zones > .slot > .minion {
+    align-self: end !important;
+    width: calc(var(--bw) * .1030) !important;
+    height: calc(var(--bw) * .1545) !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 !important;
+  }
+  /* the opponent's field recedes in his painting: two rows in 134px. Their
+     cards are drawn smaller so a monster still stands whole on its own cell
+     instead of covering the whole block */
+  html[data-land="on"] #screen-game #mon-p2 > .minion,
+  html[data-land="on"] #screen-game #mon-p2 > .slot > .minion {
+    width: calc(var(--bw) * .0740) !important;
+    height: calc(var(--bw) * .1110) !important;
+  }
+  /* a set card is only ever its back: it keeps its own cell instead of rising
+     over the monster in front of it */
+  html[data-land="on"] #screen-game #st-p2 > .setcard,
+  html[data-land="on"] #screen-game #st-p2 > .slot > .setcard {
+    align-self: end !important; justify-self: center !important;
+    height: calc(100% - 2px) !important;
+    width: calc(var(--bh) * .0587) !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 !important;
+  }
+  html[data-land="on"] #screen-game #st-p1 > .setcard,
+  html[data-land="on"] #screen-game #st-p1 > .slot > .setcard {
+    align-self: end !important; justify-self: center !important;
+    height: calc(100% - 2px) !important;
+    width: calc(var(--bh) * .0920) !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 !important;
+  }
+  /* a card in his hand is bigger, and it grows upward over the curved frame
+     rather than dropping off the bottom of the screen */
+  html[data-land="on"] #screen-game #hand-p1 { overflow: visible !important; align-items: flex-end !important; }
+  html[data-land="on"] #screen-game #hand-p1 {
+    justify-content: center !important;
+  }
+  html[data-land="on"] #screen-game #hand-p1 .card {
+    width: var(--hcw, calc(var(--bh) * .18)) !important;
+    height: auto !important;
+    aspect-ratio: 1024 / 1536 !important;
+    /* a big hand overlaps its neighbours a little instead of shrinking */
+    margin: 0 calc(var(--hcw, 120px) * -.09) !important;
+  }
+}
+
+/* =========================================================================
+   2114 — the three buttons as one set in his right-hand column: القتال
+   smaller, then التالى, then إنهاء الدور. Same left edge and same width, so
+   they read as one stack instead of two stray plates.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #controls #btn-battle {
+    display: flex !important; align-items: center; justify-content: center; text-align: center;
+    position: fixed !important; pointer-events: auto;
+    left: calc(var(--bx) + var(--bw) * .880) !important;
+    width: calc(var(--bw) * .107) !important;
+    top: calc(var(--by) + var(--bh) * .383) !important;
+    height: calc(var(--bh) * .083) !important;
+    padding: 0 4px !important; line-height: 1.15 !important; border-radius: 12px;
+    font-size: clamp(10px, 1.7vh, 15px) !important; font-weight: 800;
+    background: linear-gradient(180deg, #ffdf9e, #c9871f) !important; color: #241a06 !important;
+    border: 1px solid rgba(255, 220, 150, .8) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
+  }
+  html[data-land="on"] #screen-game #controls #btn-phase {
+    top: calc(var(--by) + var(--bh) * .478) !important;
+    height: calc(var(--bh) * .133) !important;
+  }
+  html[data-land="on"] #screen-game #controls #btn-end {
+    top: calc(var(--by) + var(--bh) * .633) !important;
+    height: calc(var(--bh) * .150) !important;
+  }
+  /* a button the game is not asking for is dimmed, never hidden: the three
+     keep their places so the column never jumps */
+  html[data-land="on"] #screen-game #controls #btn-battle:disabled,
+  html[data-land="on"] #screen-game #controls #btn-phase:disabled,
+  html[data-land="on"] #screen-game #controls #btn-end:disabled {
+    opacity: .45; filter: saturate(.6);
+  }
+}
+
+/* the phase announcement sat on the top of the end-turn button; it belongs on
+   the empty arch at the top of his board, clear of the cells and the buttons */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .fx-phase,
+  html[data-land="on"] #screen-game #fx-phase {
+    left: calc(var(--bx) + var(--bw) * .5) !important;
+    right: auto !important;
+    top: calc(var(--by) + var(--bh) * .012) !important;
+    transform: translateX(-50%) !important;
+    max-width: calc(var(--bw) * .26) !important;
+    text-align: center;
+  }
+}
+
+/* =========================================================================
+   2116 — the peek card sits inside his tall top-right panel, inset off the
+   painted gold border, with a soft warm glow, instead of floating over it.
+   The panel's opening in his painting, measured: x .8958 .. .9583 of the
+   board, y .111 .. .296.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #peek {
+    left: calc(var(--bx) + var(--bw) * .8992) !important;
+    top: calc(var(--by) + var(--bh) * .1175) !important;
+    width: calc(var(--bw) * .0558) !important;
+    height: calc(var(--bh) * .1725) !important;
+    right: auto !important; bottom: auto !important; margin: 0 !important;
+    transform: none !important;
+    z-index: 26 !important;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    filter: drop-shadow(0 0 10px rgba(255, 202, 118, .55)) drop-shadow(0 0 22px rgba(255, 160, 60, .28));
+  }
+  html[data-land="on"] #screen-game #peek .pk { height: 100%; width: 100%; overflow: hidden; }
+  html[data-land="on"] #screen-game #peek .card,
+  html[data-land="on"] #screen-game #peek .pk > * {
+    height: 100% !important; width: auto !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 auto !important;
+    border-radius: 6px;
+  }
+  /* the peek card is the same face as the hand card: a block, its own size
+     container, so its cq units resolve against the card and not the board */
+  html[data-land="on"] #screen-game #peek .card {
+    display: block !important; position: relative !important;
+    container-type: size !important;
+    width: calc(var(--bw) * .0558) !important;
+    height: auto !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 !important;
+  }
+}
+
+/* =========================================================================
+   2122 — the field card's name on one line, and its text box never empty.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .zones .c-name {
+    white-space: nowrap !important; overflow: hidden !important;
+    text-overflow: ellipsis !important; display: block !important;
+    -webkit-line-clamp: unset !important; -webkit-box-orient: initial !important;
+    font-size: .92em !important; line-height: 1.1 !important; padding: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-text {
+    font-size: .62em !important; line-height: 1.16 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important; -webkit-line-clamp: 4 !important;
+    -webkit-box-orient: vertical !important;
+    align-items: flex-start !important; justify-content: flex-start !important;
+    top: 66% !important; height: 23% !important;
+    padding: .04em .08em !important;
+  }
+  html[data-land="on"] #screen-game .zones .m-kw {
+    display: block; font-size: .92em; color: #ffd489; margin-top: .1em;
+  }
+}
+
+/* =========================================================================
+   2122 — the three buttons as one set on his own painted plaques:
+   القتال on the gold plaque, التالى and إنهاء الدور on the tall plaque below
+   it. One width, one height, one gap, one column; only القتال gold.
+   The plaques in his painting: x .8958 .. .9550 of the board, the gold one
+   y .3926 .. .4741, the tall one y .6519 .. .7852.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #controls #btn-battle,
+  html[data-land="on"] #screen-game #controls #btn-phase,
+  html[data-land="on"] #screen-game #controls #btn-end {
+    display: flex !important; align-items: center; justify-content: center; text-align: center;
+    position: fixed !important; pointer-events: auto;
+    left: calc(var(--bx) + var(--bw) * .8992) !important;
+    width: calc(var(--bw) * .0558) !important;
+    height: calc(var(--bh) * .0611) !important;
+    padding: 0 1px !important; line-height: 1.05 !important;
+    border-radius: 8px !important;
+    font-size: clamp(7.5px, 1.28vh, 12px) !important; font-weight: 800;
+    white-space: normal !important; word-break: break-word; overflow: hidden;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
+  }
+  /* only the battle button is gold */
+  html[data-land="on"] #screen-game #controls #btn-battle {
+    top: calc(var(--by) + var(--bh) * .4028) !important;
+    background: linear-gradient(180deg, #ffd98a, #b8761a) !important; color: #1d1405 !important;
+    border: 1px solid rgba(255, 226, 160, .9) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+  }
+  html[data-land="on"] #screen-game #controls #btn-phase {
+    top: calc(var(--by) + var(--bh) * .6569) !important;
+    background: linear-gradient(180deg, #3b2a5a, #1a1030) !important; color: #f2e2b8 !important;
+    border: 1px solid rgba(226, 186, 108, .5) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .5), inset 0 0 14px rgba(150, 110, 220, .22) !important;
+  }
+  html[data-land="on"] #screen-game #controls #btn-end {
+    top: calc(var(--by) + var(--bh) * .7257) !important;
+    background: linear-gradient(180deg, #3b2a5a, #1a1030) !important; color: #f2e2b8 !important;
+    border: 1px solid rgba(226, 186, 108, .5) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .5), inset 0 0 14px rgba(150, 110, 220, .22) !important;
+  }
+}
+
+/* =========================================================================
+   2126 — the turn and phase announcements leave the field.
+   «دورك» was a 48px banner across the middle of his cells, covering two
+   field cards. Both announcements now sit small on the empty arch at the top
+   of his painting, above the opponent's rows, where nothing can be covered.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .fx-turn {
+    position: fixed !important;
+    left: calc(var(--bx) + var(--bw) * .5) !important; right: auto !important;
+    top: calc(var(--by) + var(--bh) * .012) !important; bottom: auto !important;
+    transform: translateX(-50%) !important;
+    font: 800 clamp(9px, 1.7vh, 15px)/1 "Noto Kufi Arabic", system-ui !important;
+    letter-spacing: .02em !important;
+    padding: .18em .7em !important; border-radius: 999px !important;
+    background: rgba(6, 8, 14, .55) !important;
+    box-shadow: none !important;
+    animation: none !important; opacity: .95 !important;
+    z-index: 46 !important; pointer-events: none !important;
+  }
+  html[data-land="on"] #screen-game .fx-phase,
+  html[data-land="on"] #screen-game #fx-phase {
+    top: calc(var(--by) + var(--bh) * .075) !important;
+  }
+}
+
+/* =========================================================================
+   2126 — no card in the hand hides a card on the field.
+   His painting gives the hand frame 139px and the set row above it 97px with
+   five pixels between them, so a hand card big enough to read (129 wide is
+   193 tall) would cover the set row. The hand keeps its approved size and the
+   player's set cards sit at the top of their cells, inside the clear space
+   above the hand, so both are fully visible.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #st-p1 > .setcard,
+  html[data-land="on"] #screen-game #st-p1 > .slot > .setcard {
+    align-self: start !important; justify-self: center !important;
+    top: 0 !important; bottom: auto !important;
+    height: calc(var(--bh) * .0528) !important;
+    width: calc(var(--bw) * .0198) !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 !important;
+  }
+  html[data-land="on"] #screen-game #st-p1 .set-mark { display: none !important; }
+}
+
+/* =========================================================================
+   2145 — the field cards lie in the plane of his cells.
+   Measured off his painting: the top field's cells converge toward the top
+   (their side edges run ~8 degrees off vertical, and the block is 0.56 of the
+   board wide at the top against 0.70 at the bottom), the near field's cells
+   are very nearly upright (under 2 degrees). Each card is tilted back by that
+   angle with a real perspective, so it foreshortens the way the cell does
+   instead of standing flat over it.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #mon-p2 > .minion,
+  html[data-land="on"] #screen-game #st-p2 > .setcard,
+  html[data-land="on"] #screen-game #mon-p2 > .slot > .minion,
+  html[data-land="on"] #screen-game #st-p2 > .slot > .setcard {
+    transform: perspective(calc(var(--bw) * .42)) rotateX(9deg) rotateZ(-1.2deg) !important;
+    transform-origin: 50% 100% !important;
+  }
+  html[data-land="on"] #screen-game #mon-p1 > .minion,
+  html[data-land="on"] #screen-game #st-p1 > .setcard,
+  html[data-land="on"] #screen-game #mon-p1 > .slot > .minion,
+  html[data-land="on"] #screen-game #st-p1 > .slot > .setcard {
+    transform: perspective(calc(var(--bw) * .42)) rotateX(3.5deg) rotateZ(1deg) !important;
+    transform-origin: 50% 100% !important;
+  }
+}
+
+/* =========================================================================
+   2145 — the three buttons are one column: same width, same height, same gap,
+   one under another in the order القتال, التالى, إنهاء الدور, between his peek
+   panel and the hand frame.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #controls #btn-battle,
+  html[data-land="on"] #screen-game #controls #btn-phase,
+  html[data-land="on"] #screen-game #controls #btn-end {
+    left: calc(var(--bx) + var(--bw) * .8992) !important;
+    width: calc(var(--bw) * .0558) !important;
+    height: calc(var(--bh) * .1028) !important;
+  }
+  html[data-land="on"] #screen-game #controls #btn-battle { top: calc(var(--by) + var(--bh) * .3333) !important; }
+  html[data-land="on"] #screen-game #controls #btn-phase { top: calc(var(--by) + var(--bh) * .4556) !important; }
+  html[data-land="on"] #screen-game #controls #btn-end { top: calc(var(--by) + var(--bh) * .5778) !important; }
+}
+
+/* =========================================================================
+   2150 — measured against his painting, region by region.
+   Every number here was read off his board image (1672 x 941) with a ruler
+   pass, not estimated from the old CSS:
+     opponent spell cells   y .151 .. .261      opponent monster cells y .274 .. .385
+     player   spell cells   y .513 .. .627      player   monster cells y .642 .. .753
+     top block x .221 .. .785                   bottom block x .187 .. .822
+     left card window       x .027 .. .150      y .282 .. .500
+     right top frame        x .883 .. .981      y .106 .. .329
+     right gold plaque      x .871 .. .981      y .377 .. .499
+     right bottom frame     x .892 .. .984      y .653 .. .882
+     hand frame interior    x .150 .. .850      y .808 .. 1.0
+     identity circle        x .011 .. .087      y .021 .. .154
+     identity name bar      x .096 .. .233      y .043 .. .101
+   The two field blocks are different widths in his art (the far block is
+   narrower), so each side gets its own row box; a card now lands inside the
+   cell that belongs to it instead of hanging below or outside it.
+   ========================================================================= */
+@media (orientation: landscape) {
+  /* --- the four field rows, on the painted cells --- */
+  html[data-land="on"] #screen-game #st-p2 {
+    left: calc(var(--bx) + var(--bw) * .221) !important; width: calc(var(--bw) * .564) !important;
+    top: calc(var(--by) + var(--bh) * .151) !important; height: calc(var(--bh) * .110) !important;
+  }
+  html[data-land="on"] #screen-game #mon-p2 {
+    left: calc(var(--bx) + var(--bw) * .221) !important; width: calc(var(--bw) * .564) !important;
+    top: calc(var(--by) + var(--bh) * .274) !important; height: calc(var(--bh) * .111) !important;
+  }
+  html[data-land="on"] #screen-game #mon-p1 {
+    left: calc(var(--bx) + var(--bw) * .187) !important; width: calc(var(--bw) * .635) !important;
+    top: calc(var(--by) + var(--bh) * .513) !important; height: calc(var(--bh) * .114) !important;
+  }
+  html[data-land="on"] #screen-game #st-p1 {
+    left: calc(var(--bx) + var(--bw) * .187) !important; width: calc(var(--bw) * .635) !important;
+    top: calc(var(--by) + var(--bh) * .642) !important; height: calc(var(--bh) * .111) !important;
+  }
+
+  /* --- his left panel is the card display: one card, in his window --- */
+  html[data-land="on"] #screen-game #peek {
+    left: calc(var(--bx) + var(--bw) * .027) !important; width: calc(var(--bw) * .123) !important;
+    top: calc(var(--by) + var(--bh) * .282) !important; height: calc(var(--bh) * .218) !important;
+    right: auto !important; bottom: auto !important; transform: none !important; margin: 0 !important;
+    z-index: 25 !important;
+  }
+  html[data-land="on"] #screen-game #peek .pk {
+    height: 100% !important; width: 100% !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+  }
+  html[data-land="on"] #screen-game #peek .pk { padding: 0 !important; }
+  /* the card fills his window's height, whichever wrapper holds it */
+  html[data-land="on"] #screen-game #peek .card,
+  html[data-land="on"] #screen-game #peek .pk > * {
+    height: calc(var(--bh) * .205) !important;
+    width: calc(var(--bh) * .205 * 2 / 3) !important;
+    max-width: 100% !important; max-height: none !important;
+    aspect-ratio: 1024 / 1536 !important; margin: 0 !important;
+  }
+
+  /* --- the two graveyards in his two right-hand frames --- */
+  html[data-land="on"] #screen-game #gy-p2 {
+    left: calc(var(--bx) + var(--bw) * .883) !important; width: calc(var(--bw) * .098) !important;
+    top: calc(var(--by) + var(--bh) * .106) !important; height: calc(var(--bh) * .223) !important;
+  }
+  html[data-land="on"] #screen-game #gy-p1 {
+    left: calc(var(--bx) + var(--bw) * .892) !important; width: calc(var(--bw) * .092) !important;
+    top: calc(var(--by) + var(--bh) * .653) !important; height: calc(var(--bh) * .229) !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack {
+    left: 5px !important; right: 5px !important; top: 4px !important; bottom: 20px !important;
+  }
+  html[data-land="on"] #screen-game .gy-card { max-width: 100% !important; }
+
+  /* --- the three buttons: wide short bars, stacked in his gold plaque --- */
+  html[data-land="on"] #screen-game #controls #btn-battle,
+  html[data-land="on"] #screen-game #controls #btn-phase,
+  html[data-land="on"] #screen-game #controls #btn-end {
+    left: calc(var(--bx) + var(--bw) * .876) !important;
+    width: calc(var(--bw) * .104) !important;
+    height: calc(var(--bh) * .034) !important;
+    border-radius: 9px !important;
+    font-size: clamp(8px, 1.5vh, 13px) !important;
+    white-space: nowrap !important; overflow: hidden !important;
+  }
+  html[data-land="on"] #screen-game #controls #btn-battle { top: calc(var(--by) + var(--bh) * .378) !important; }
+  html[data-land="on"] #screen-game #controls #btn-phase  { top: calc(var(--by) + var(--bh) * .417) !important; }
+  html[data-land="on"] #screen-game #controls #btn-end    { top: calc(var(--by) + var(--bh) * .456) !important; }
+
+  /* --- the hand uses his painted frame's whole width --- */
+  html[data-land="on"] #screen-game #hand-p1 {
+    left: calc(var(--bx) + var(--bw) * .150) !important; width: calc(var(--bw) * .700) !important;
+    top: calc(var(--by) + var(--bh) * .770) !important; height: calc(var(--bh) * .220) !important;
+  }
+
+  /* --- the identity blocks on his circles and name bars --- */
+  html[data-land="on"] #screen-game #bar-p2,
+  html[data-land="on"] #screen-game #bar-p1 {
+    width: calc(var(--bw) * .222) !important; height: calc(var(--bh) * .133) !important;
+    left: calc(var(--bx) + var(--bw) * .011) !important;
+  }
+  html[data-land="on"] #screen-game #bar-p2 { top: calc(var(--by) + var(--bh) * .021) !important; }
+  html[data-land="on"] #screen-game #bar-p1 { top: calc(var(--by) + var(--bh) * .792) !important; }
+  html[data-land="on"] #screen-game .lifebar .lb-face,
+  html[data-land="on"] #screen-game #bar-p1 .lb-face {
+    left: calc(var(--bw) * .002) !important; top: calc(var(--bh) * .002) !important;
+    width: calc(var(--bw) * .075) !important; height: calc(var(--bw) * .075) !important;
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-track {
+    margin-inline-start: calc(var(--bw) * .085) !important;
+    width: calc(var(--bw) * .135) !important; height: calc(var(--bh) * .058) !important;
+    margin-top: calc(var(--bh) * .019) !important;
+  }
+}
+
+/* =========================================================================
+   2155 — main's four calls on the h4 render.
+   ========================================================================= */
+@media (orientation: landscape) {
+  /* 1. a face-down set card on the far side is never hidden behind a monster:
+        visible beats perfect depth */
+  html[data-land="on"] #screen-game #st-p2 > .setcard,
+  html[data-land="on"] #screen-game #st-p2 > .slot > .setcard {
+    z-index: 12 !important;
+  }
+  /* 2. the deck count and the LP live inside his painted bars, not beside them */
+  html[data-land="on"] #screen-game .lifebar .lb-track { position: relative !important; }
+  html[data-land="on"] #screen-game .lifebar .lb-num {
+    position: absolute !important; inset: 0 !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    font-size: clamp(9px, 1.7vh, 15px) !important; color: #fff6dd !important;
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .85);
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-id {
+    display: block !important; position: absolute !important;
+    left: calc(var(--bw) * .086) !important; top: calc(var(--bh) * .104) !important;
+    width: calc(var(--bw) * .092) !important; height: calc(var(--bh) * .042) !important;
+    font-size: clamp(7px, 1.25vh, 11px) !important; color: #ffe9bd !important;
+    text-align: center !important; line-height: calc(var(--bh) * .042) !important;
+    white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+    text-shadow: 0 1px 3px #000;
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-chip {
+    position: absolute !important; left: auto !important;
+    right: calc(var(--bw) * .008) !important; top: calc(var(--bh) * .104) !important;
+    height: calc(var(--bh) * .042) !important;
+    display: flex !important; align-items: center !important; gap: 2px;
+    font-size: clamp(7px, 1.2vh, 11px) !important; color: #cfe6ff !important;
+  }
+  /* 3. the graveyard caption sits clear of the card, inside his frame */
+  html[data-land="on"] #screen-game .grave-zone .gy-stack {
+    bottom: 26px !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    bottom: 3px !important; font-size: clamp(7px, 1.15vh, 10px) !important;
+  }
+  /* 4. the hand reads its numbers the same way the field does: the diamonds,
+        never the latin ATK and DEF labels */
+  html[data-land="on"] #screen-game #hand-p1 .card .c-atk::before,
+  html[data-land="on"] #screen-game #hand-p1 .card .c-hp::before { content: none !important; }
+}
+
+/* =========================================================================
+   2156 — the life total sits inside his painted name bar, in the board's own
+   coordinates, not in the old track's: measured bar x .096 .. .233,
+   y .043 .. .101 on the far side and y .813 .. .871 on the near side, with the
+   thin strip under each bar carrying the name and the deck count.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .lifebar .lb-num {
+    position: fixed !important;
+    left: calc(var(--bx) + var(--bw) * .096) !important;
+    width: calc(var(--bw) * .137) !important;
+    top: calc(var(--by) + var(--bh) * .043) !important;
+    height: calc(var(--bh) * .058) !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    font-size: clamp(10px, 1.9vh, 17px) !important; line-height: 1 !important;
+    color: #fff8ea !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .75);
+    z-index: 32 !important; pointer-events: none;
+  }
+  html[data-land="on"] #screen-game #bar-p1 .lb-num {
+    top: calc(var(--by) + var(--bh) * .813) !important;
+  }
+  /* #bar-p1 is itself fixed at .792 of the board, so these offsets are
+     measured from the bar, not the board: .883 - .792 = .0917 */
+  html[data-land="on"] #screen-game #bar-p1 .lb-id { top: calc(var(--bh) * .0917) !important; }
+  html[data-land="on"] #screen-game #bar-p1 .lb-chip { top: calc(var(--bh) * .0917) !important; }
+}
+
+/* =========================================================================
+   2157 — the life track itself moves into his painted bar, so the fill and the
+   number both sit inside the gold frame instead of beside it.
+   ========================================================================= */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .lifebar .lb-track {
+    position: fixed !important;
+    left: calc(var(--bx) + var(--bw) * .098) !important;
+    width: calc(var(--bw) * .133) !important;
+    top: calc(var(--by) + var(--bh) * .045) !important;
+    height: calc(var(--bh) * .054) !important;
+    margin: 0 !important; padding: 0 !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    overflow: hidden !important; border-radius: 7px !important;
+    background: none !important; box-shadow: none !important;
+    z-index: 31 !important;
+  }
+  html[data-land="on"] #screen-game #bar-p1 .lb-track {
+    top: calc(var(--by) + var(--bh) * .815) !important;
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-fill {
+    position: absolute !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
+    width: 100% !important; height: 100% !important; border-radius: 7px !important;
+    opacity: .55;
+  }
+  html[data-land="on"] #screen-game .lifebar .lb-num {
+    position: static !important;
+    left: auto !important; top: auto !important; width: auto !important; height: auto !important;
+    display: block !important; z-index: 2 !important;
+    font-size: clamp(10px, 1.9vh, 17px) !important; line-height: 1 !important;
+    color: #fff8ea !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .75);
+  }
+}
+
+/* =========================================================================
+   0.51.0 — the board fills the phone, field cards carry no text, the set row
+   keeps its own band, the hand clears it, and the victory layer covers the
+   board. Appended last so it wins over everything above.
+   ========================================================================= */
+@media (orientation: landscape) {
+  /* 1. his painting fills the viewport. --bw/--bh are the same box the zones
+        are measured against, so every zone keeps its painted cell; the
+        painting itself is stretched to the screen instead of leaving bands */
+  /* his painting keeps its own aspect, fitted and centred: nothing he painted
+     is distorted. the two bands either side carry the painting's own edge,
+     blurred and darkened, so the screen reads as one image */
+  html[data-land="on"] #screen-game {
+    --bw: min(100vw, calc(100vh * var(--br)));
+    --bh: calc(var(--bw) / var(--br));
+    --bx: calc((100vw - var(--bw)) / 2);
+    --by: calc((100vh - var(--bh)) / 2);
+  }
+  html[data-land="on"] #screen-game #board-img { object-fit: contain !important; }
+  html[data-land="on"] #screen-game::before {
+    content: "" !important; position: fixed !important; inset: 0 !important; z-index: 0;
+    pointer-events: none;
+    background: url(../img/board/duel-board.webp) center center / cover no-repeat !important;
+    filter: blur(38px) brightness(.34) saturate(.95) !important;
+    transform: scale(1.18);
+  }
+
+  /* 2. a card on the field is art, name, attack and defence. its text lives in
+        the display panel, which is what the panel is for */
+  html[data-land="on"] #screen-game .zones .c-text { display: none !important; }
+  html[data-land="on"] #screen-game .zones .c-art { flex: 1 1 auto !important; }
+  html[data-land="on"] #screen-game .zones .c-name {
+    display: -webkit-box !important; -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important; white-space: normal !important;
+    overflow: hidden !important; height: auto !important; max-height: 2.1em !important;
+    font-size: .92em !important; line-height: 1.04 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-atk,
+  html[data-land="on"] #screen-game .zones .c-hp { font-size: .95em !important; }
+
+  /* 3. the set row gets its own visible band, above the hand */
+  html[data-land="on"] #screen-game #st-p1 {
+    top: calc(var(--by) + var(--bh) * .648) !important; height: calc(var(--bh) * .118) !important;
+  }
+  /* 4. set cards sit at the top of their cell; the monsters stand under them
+        and no taller than the cell, so neither row climbs into the other */
+  html[data-land="on"] #screen-game #st-p1 .setcard,
+  html[data-land="on"] #screen-game #st-p2 .setcard {
+    height: calc(var(--bh) * .082) !important; width: auto !important;
+    aspect-ratio: 1024 / 1536 !important; align-self: start !important; margin: 0 !important;
+  }
+  /* the monster row is the readable one: a card stands taller than his painted
+     cell, anchored on the cell's bottom centre, the way a card stands on a
+     table. his cell is 52 px tall and a legible card is 100, so it climbs into
+     the empty middle band of his painting, which carries nothing */
+  html[data-land="on"] #screen-game #mon-p1 .minion,
+  html[data-land="on"] #screen-game #mon-p2 .minion {
+    height: calc(var(--bh) * .280) !important; width: auto !important;
+    aspect-ratio: 1024 / 1536 !important; align-self: end !important;
+    justify-self: center !important; margin: 0 !important;
+  }
+  /* the set row is face-down on the field, so it stays small in its own band
+     above the hand; its face is read in the panel when it is tapped */
+  html[data-land="on"] #screen-game #st-p1 .setcard,
+  html[data-land="on"] #screen-game #st-p2 .setcard {
+    justify-self: center !important;
+  }
+  html[data-land="on"] #screen-game .zones > .slot > .minion,
+  html[data-land="on"] #screen-game .zones > .slot > .setcard { width: auto !important; left: 4% !important; }
+
+  /* the hand sits lower in its painted frame so it never covers a set card */
+  html[data-land="on"] #screen-game #hand-p1 {
+    top: calc(var(--by) + var(--bh) * .782) !important; height: calc(var(--bh) * .196) !important;
+  }
+
+  /* 6. the graveyard caption is under the card, never on it */
+  html[data-land="on"] #screen-game .grave-zone .gy-stack {
+    bottom: 20px !important; overflow: hidden !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-stack > * {
+    max-height: 100% !important; height: 100% !important; width: auto !important;
+  }
+  html[data-land="on"] #screen-game .grave-zone .gy-cap {
+    bottom: 1px !important; font-size: clamp(8px, 1.5vh, 12px) !important; line-height: 1 !important;
+  }
+
+  /* 9. the victory layer covers the whole board, nothing of the duel shows
+        through and nothing on it looks live */
+  html[data-land="on"] #screen-game #victory.on {
+    position: fixed !important; inset: 0 !important; z-index: 95 !important;
+    background: radial-gradient(ellipse at 50% 45%, rgba(30, 18, 48, .97), rgba(4, 3, 8, .99) 70%) !important;
+    display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2vh; padding: 0 !important; margin: 0 !important; border: 0 !important;
+  }
+  html[data-land="on"] #screen-game #victory.on .vic-name,
+  html[data-land="on"] #screen-game #victory.on h1,
+  html[data-land="on"] #screen-game #victory.on .vic-title {
+    line-height: 1.25 !important; overflow: visible !important; padding: .1em .4em !important;
+  }
+  html[data-land="on"] #screen-game #victory.on .card,
+  html[data-land="on"] #screen-game #victory.on .vic-card {
+    height: 46vh !important; width: auto !important; max-width: 40vw !important;
+  }
+
+  /* the stats on a small field card scale with the card, not with the page */
+  html[data-land="on"] #screen-game .zones .c-name { font-size: 25cqw !important; line-height: 1.02 !important; }
+  html[data-land="on"] #screen-game .zones .c-atk,
+  html[data-land="on"] #screen-game .zones .c-hp {
+    font-size: 11.5cqh !important; line-height: 1 !important; padding: 0 !important;
+    letter-spacing: -.02em !important; min-width: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats {
+    gap: .05em !important; justify-content: space-between !important;
+    padding: 0 .1em !important; width: 100% !important; box-sizing: border-box !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats { height: auto !important; min-height: 0 !important; }
+
+  /* nothing of the live duel may show over the victory layer */
+  html[data-land="on"] #screen-game:has(#victory.on) #hand-p1,
+  html[data-land="on"] #screen-game:has(#victory.on) #bar-p1,
+  html[data-land="on"] #screen-game:has(#victory.on) #bar-p2,
+  html[data-land="on"] #screen-game:has(#victory.on) #controls,
+  html[data-land="on"] #screen-game:has(#victory.on) #peek,
+  html[data-land="on"] #screen-game:has(#victory.on) .grave-zone,
+  html[data-land="on"] #screen-game:has(#victory.on) .zones,
+  html[data-land="on"] #screen-game:has(#victory.on) #board-img { visibility: hidden !important; }
+
+  /* the numbers were laid out with a minimum width each, which pushed the
+     defence value past the card's right edge */
+  html[data-land="on"] #screen-game .zones .c-stats .num { min-width: 0 !important; }
+  html[data-land="on"] #screen-game .zones .c-stats > * { min-width: 0 !important; flex: 0 1 auto !important; }
+  html[data-land="on"] #screen-game .zones .c-stats { overflow: visible !important; }
+}
+
+@media (orientation: landscape) {
+  /* ---------------------------------------------------------------------
+     A FIELD CARD, settled. The art fills the whole card. The name plate lies
+     over the top of the art, attack over the bottom-left and defence over the
+     bottom-right, each in its own corner with its own space. Nothing on the
+     card is empty, and nothing of it is clipped.
+     --------------------------------------------------------------------- */
+  html[data-land="on"] #screen-game .zones .minion,
+  html[data-land="on"] #screen-game .zones .setcard {
+    display: block !important; position: relative !important;
+    /* tall enough to read, short enough that the far row cannot climb over
+       his frame or the identity bar: it stands only into the empty middle */
+    height: calc(var(--bh) * .245) !important; width: auto !important;
+    aspect-ratio: 1024 / 1536 !important;
+    margin: 0 !important; align-self: end !important; justify-self: center !important;
+    overflow: hidden !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-art {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important; margin: 0 !important;
+    z-index: 0 !important; overflow: hidden !important; border-radius: inherit !important;
+  }
+  /* the illustration is drawn to be met, not sliced: it is widened and the
+     sides cropped so it fills the card the way it fills the window in hand */
+  html[data-land="on"] #screen-game .zones .c-art .art-svg {
+    width: 196% !important; height: 100% !important; margin-left: -48% !important;
+    display: block !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-art::after { display: none !important; }
+  /* the name plate IS his painted name bar: the frame's own strip, 58.6% of
+     the card's width and 7.8% of its height, so the name is always inside the
+     card's top and never cut by the card's edge. The script sizes the line to
+     the bar it sits in (fitNames in ui.js). */
+  html[data-land="on"] #screen-game .zones .c-band {
+    position: absolute !important; left: 3% !important; top: 7% !important;
+    right: 3% !important; width: auto !important; height: 22% !important;
+    z-index: 3 !important; border: 0 !important; box-shadow: none !important;
+    background: linear-gradient(180deg, rgba(4, 6, 12, .95) 0%, rgba(4, 6, 12, .82) 70%, rgba(4, 6, 12, 0) 100%) !important;
+    overflow: hidden !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    padding: 1.5% 3% !important; gap: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-name {
+    display: block !important; flex: 1 1 auto !important; min-width: 0 !important;
+    font-size: 15cqw !important; line-height: 1.45 !important;
+    -webkit-line-clamp: unset !important; max-height: none !important;
+    white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+    text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, .9) !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-lvl { font-size: 3.4cqw !important; line-height: 1 !important; }
+  html[data-land="on"] #screen-game .zones .c-meta { display: none !important; }
+  html[data-land="on"] #screen-game .zones .c-stats {
+    position: absolute !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+    z-index: 3 !important; display: flex !important; align-items: flex-end !important;
+    justify-content: space-between !important; gap: 0 !important;
+    border: 0 !important; width: auto !important;
+    background: linear-gradient(0deg, rgba(4, 6, 12, .95) 0%, rgba(4, 6, 12, .55) 58%, rgba(4, 6, 12, 0) 100%) !important;
+    padding: .16em .1em .1em !important; font-size: 12.5cqw !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .c-atk {
+    text-align: left !important; flex: 0 0 auto !important; min-width: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .c-hp {
+    text-align: right !important; flex: 0 0 auto !important; min-width: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .num { min-width: 0 !important; }
+  html[data-land="on"] #screen-game .zones .c-stats > * { min-width: 0 !important; }
+}
+
+@media (orientation: landscape) {
+  /* the far row hangs from the top of its cell and the near row stands on the
+     bottom of its own, so both use the empty middle band and neither can reach
+     his frame, his identity bar or the other side */
+  html[data-land="on"] #screen-game #mon-p2 .minion { align-self: start !important; }
+  html[data-land="on"] #screen-game #mon-p1 .minion { align-self: end !important; }
+  /* the words and both numbers fit the card's width with room to spare */
+  html[data-land="on"] #screen-game .zones .c-stats { font-size: 10cqw !important; }
+  html[data-land="on"] #screen-game .zones .c-stats .c-atk,
+  html[data-land="on"] #screen-game .zones .c-stats .c-hp { white-space: nowrap !important; }
+}
+
+@media (orientation: landscape) {
+  /* the far row is the smaller one: it is further away, and at this aspect two
+     rows of the same height cannot both stand without one covering the other.
+     Its cards stop above the near row's tops, so its name and numbers stay
+     clear */
+  html[data-land="on"] #screen-game #mon-p2 .minion {
+    height: calc(var(--bh) * .170) !important;
+  }
+  /* the numbers sit inside the card, never over its edge */
+  html[data-land="on"] #screen-game .zones .c-stats {
+    font-size: 9cqw !important; overflow: hidden !important; max-width: 100% !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .c-atk,
+  html[data-land="on"] #screen-game .zones .c-stats .c-hp { overflow: hidden !important; }
+  html[data-land="on"] #screen-game #mon-p2 .zones .c-name { font-size: 15cqw !important; }
+}
+
+@media (orientation: landscape) {
+  /* on a card this small the words ATK and DEF are what overflowed the corner:
+     the number alone sits in each corner, in the element's own colour, and the
+     two of them have the whole band to share */
+  html[data-land="on"] #screen-game .zones .c-stats {
+    overflow: visible !important; padding: .1em .12em .1em !important;
+    font-size: 0 !important; align-items: center !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .c-atk,
+  html[data-land="on"] #screen-game .zones .c-stats .c-hp {
+    font-size: 0 !important; overflow: visible !important; white-space: nowrap !important;
+    line-height: 1 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .num {
+    font-size: calc(var(--bh) * .0235) !important; line-height: 1 !important;
+    min-width: 0 !important; display: inline-block !important;
+    text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .95) !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the far row's cards are shorter, and their numbers were sitting on the
+     card's bottom edge where its rounded corner cut them: lift the band clear */
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-stats {
+    bottom: .16em !important; padding-bottom: .06em !important;
+  }
+  html[data-land="on"] #screen-game #mon-p2 .minion { overflow: visible !important; }
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-art { overflow: hidden !important; }
+}
+
+@media (orientation: landscape) {
+  /* the two monster rows share the empty middle band: the far row is 54 px and
+     the near row 88, which together fit the 148 px between their cells, so
+     neither row's name or numbers falls under the other */
+  html[data-land="on"] #screen-game #mon-p2 .minion { height: calc(var(--bh) * .150) !important; }
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-stats {
+    bottom: calc(var(--bh) * .014) !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the far row clears the near row's name plate by its numbers: 43 px is what
+     the gap between the two monster cells actually allows */
+  html[data-land="on"] #screen-game #mon-p2 .minion { height: calc(var(--bh) * .122) !important; }
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-stats { bottom: calc(var(--bh) * .008) !important; }
+}
+
+@media (orientation: landscape) {
+  /* the two monster rows share the empty middle band, sized so both names
+     still read on a phone: near 78 px, far 58 px, measured after render */
+  html[data-land="on"] #screen-game #mon-p1 .minion { height: calc(var(--bh) * .192) !important; }
+  html[data-land="on"] #screen-game #mon-p2 .minion { height: calc(var(--bh) * .165) !important; }
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-stats { bottom: calc(var(--bh) * .012) !important; }
+}
+
+@media (orientation: landscape) {
+  /* the bands either side of his board carry the painting's own edge, blown up
+     and darkened, so the screen is one image from edge to edge with no black.
+     A background on the screen itself, because a pseudo-element under the
+     board was being covered by the screen's own dark fill */
+  html[data-land="on"] #screen-game {
+    background: linear-gradient(rgba(8, 5, 14, .58), rgba(8, 5, 14, .58)),
+                url(../img/board/duel-board.webp) center center / cover no-repeat !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* nothing of a card may leave that card: every part stays inside its own
+     transformed box, so the name is inside the top and the numbers inside the
+     bottom on every row */
+  html[data-land="on"] #screen-game .zones .minion,
+  html[data-land="on"] #screen-game .zones .setcard { overflow: hidden !important; }
+  html[data-land="on"] #screen-game .zones .c-band,
+  html[data-land="on"] #screen-game .zones .c-stats { overflow: hidden !important; }
+  /* the far cards are small: their numbers are smaller still, and if they do
+     not fit they are simply not drawn there — a number on the board is worse
+     than no number, and the panel shows them when the card is tapped */
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-stats .num,
+  html[data-land="on"] #screen-game #st-p2 .setcard .c-stats .num {
+    font-size: calc(var(--bh) * .0165) !important;
+  }
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-name { font-size: 17cqw !important; }
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-stats { padding: .05em .1em .05em !important; }
+
+  /* the display panel: his window, with the card filling its height */
+  html[data-land="on"] #screen-game #panel-card {
+    position: fixed !important; left: calc(var(--bx) + var(--bw) * .030) !important;
+    top: calc(var(--by) + var(--bh) * .286) !important;
+    width: calc(var(--bw) * .118) !important; height: calc(var(--bh) * .210) !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    overflow: hidden !important; z-index: 24;
+  }
+  html[data-land="on"] #screen-game #panel-card .card {
+    height: 100% !important; width: auto !important;
+    aspect-ratio: 1024 / 1536 !important; max-width: 100% !important; margin: 0 !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the deck count sits at the right end of his painted identity bar, not on
+     the panel's title below it */
+  html[data-land="on"] #screen-game #bar-p1 .lb-chip,
+  html[data-land="on"] #screen-game #bar-p2 .lb-chip {
+    top: 50% !important; transform: translateY(-50%) !important;
+    right: calc(var(--bw) * .006) !important;
+    height: auto !important; font-size: clamp(7px, 1.5vh, 12px) !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the display panel IS his left window: the card fills its height there, so
+     a tapped card is shown at the size he painted the window for */
+  html[data-land="on"] #screen-game #peek {
+    position: fixed !important;
+    left: calc(var(--bx) + var(--bw) * .030) !important;
+    top: calc(var(--by) + var(--bh) * .286) !important;
+    width: calc(var(--bw) * .118) !important;
+    height: calc(var(--bh) * .210) !important;
+    right: auto !important; bottom: auto !important; transform: none !important;
+    margin: 0 !important; z-index: 26;
+  }
+  html[data-land="on"] #screen-game #peek .pk {
+    width: 100% !important; height: 100% !important; overflow: hidden !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+  }
+  html[data-land="on"] #screen-game #peek .pk .card,
+  html[data-land="on"] #screen-game #peek .card {
+    height: 100% !important; width: auto !important; max-width: 100% !important;
+    aspect-ratio: 1024 / 1536 !important; margin: 0 !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* a card that is the size of its cell: one line of name, numbers inside */
+  html[data-land="on"][data-tiltfill="1"] #screen-game .zones .c-name {
+    font-size: 10.5cqw !important; -webkit-line-clamp: 1 !important; max-height: 1.2em !important;
+  }
+  html[data-land="on"][data-tiltfill="1"] #screen-game .zones .c-band { padding: .08em .08em .18em !important; }
+  html[data-land="on"][data-tiltfill="1"] #screen-game .zones .c-stats {
+    padding: .06em .1em .06em !important; font-size: 11cqw !important;
+  }
+  html[data-land="on"][data-tiltfill="1"] #screen-game .zones .c-stats .num {
+    font-size: 11cqw !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the rows are stacked the way a table is: the far side first, the near side
+     in front, so a card in front covers the row behind it */
+  html[data-land="on"] #screen-game #st-p2 { z-index: 8 !important; }
+  html[data-land="on"] #screen-game #mon-p2 { z-index: 9 !important; }
+  html[data-land="on"] #screen-game #st-p1 { z-index: 12 !important; }
+  html[data-land="on"] #screen-game #mon-p1 { z-index: 13 !important; }
+  /* a set card keeps its own band and its back art clear of the card in front */
+  html[data-land="on"] #screen-game #st-p2 .setcard { align-self: start !important; }
+  html[data-land="on"] #screen-game #st-p1 .setcard { align-self: end !important; }
+}
+
+@media (orientation: landscape) {
+  /* a set card is small: its name fits one line inside its own cell */
+  html[data-land="on"] #screen-game #st-p1 .setcard .c-name,
+  html[data-land="on"] #screen-game #st-p2 .setcard .c-name {
+    font-size: 9cqw !important; -webkit-line-clamp: 1 !important; max-height: 1.2em !important;
+  }
+  html[data-land="on"] #screen-game #st-p1 .setcard .c-band,
+  html[data-land="on"] #screen-game #st-p2 .setcard .c-band { padding: .06em .06em .12em !important; }
+}
+
+@media (orientation: landscape) {
+  /* a set card shows its back or its face and its numbers; its name is read in
+     the panel when it is tapped, so nothing spills out of the cell */
+  html[data-land="on"] #screen-game .zones .setcard .c-band { display: none !important; }
+}
+
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .zones .setcard .c-band,
+  html[data-land="on"] #screen-game .zones .setcard .c-name,
+  html[data-land="on"] #screen-game .zones .setcard .c-meta { display: none !important; }
+}
+
+@media (orientation: landscape) {
+  /* a face-up set card's face belongs inside the card, not under it */
+  html[data-land="on"] #screen-game .zones .setcard .sp-face {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important;
+    display: flex !important; flex-direction: column !important;
+    justify-content: flex-end !important; overflow: hidden !important;
+  }
+  html[data-land="on"] #screen-game .zones .setcard .sp-face .c-stats {
+    position: static !important; font-size: 10cqw !important; padding: 0 .08em .06em !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the painted name bar is 58.6% of the card wide: the level chip would take a
+     third of it, so the name gets the whole bar and the level is read in the
+     panel when the card is tapped */
+  html[data-land="on"] #screen-game .zones .c-lvl { display: none !important; }
+}
+
+@media (orientation: landscape) {
+  /* fit mode: the card is narrower than its cell, so its numbers have to be
+     sized off the card's own width or the two of them collide */
+  html[data-land="on"][data-fieldmode="fit"] #screen-game .zones .c-stats .num {
+    font-size: 7.4cqw !important;
+  }
+  html[data-land="on"][data-fieldmode="fit"] #screen-game .zones .c-stats {
+    font-size: 7.4cqw !important; padding: .1em .06em .06em !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the field card carries a short name and its two numbers, nothing else:
+     the name is one line and is cut with an ellipsis rather than shrunk, the
+     numbers are the biggest thing on the card, and each number sits on a solid
+     dark backing so it reads over any painting */
+  html[data-land="on"] #screen-game .zones .c-name {
+    font-size: 11.5cqw !important; line-height: 1.35 !important;
+    white-space: nowrap !important; overflow: hidden !important;
+    text-overflow: ellipsis !important; display: block !important;
+    -webkit-line-clamp: unset !important; max-height: none !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats {
+    font-size: 14cqw !important;
+    background: linear-gradient(0deg, rgba(3, 5, 10, .88) 0%, rgba(3, 5, 10, .66) 70%, rgba(3, 5, 10, 0) 100%) !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .num {
+    font-size: 14cqw !important; line-height: 1 !important;
+    text-shadow: 0 1px 2px #000, 0 0 6px #000 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-stats .c-atk,
+  html[data-land="on"] #screen-game .zones .c-stats .c-hp { font-size: 0 !important; }
+  /* depth without spill: the card in front covers the row behind it, and no
+     shadow reaches a neighbouring cell */
+  html[data-land="on"] #screen-game .zones .minion,
+  html[data-land="on"] #screen-game .zones .setcard {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .55) !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the plate is given a little more height than the name needs, so an Arabic
+     ascender can never touch its top edge */
+  html[data-land="on"] #screen-game .zones .c-band { height: 26% !important; top: 5% !important; }
+  html[data-land="on"] #screen-game .zones .c-name {
+    font-size: 9.5cqw !important; line-height: 1.28 !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the zone layer: drawn over the painting, under the cards. Empty zones are
+     dimmed so the board is not twenty bright boxes, occupied zones go quiet so
+     the card is the subject, and only a selected zone or a valid target is
+     allowed to glow. */
+  /* an empty zone is furniture, not a light: dim, no glow, so the cards own
+     the eye and only a live state (selected, targetable) ever brightens */
+  #zone-layer .zone {
+    fill: rgba(4, 8, 16, .30);
+    stroke: rgba(120, 205, 255, .22);
+    stroke-width: 1;
+    filter: none;
+  }
+  #zone-layer .zone.occupied {
+    fill: rgba(4, 8, 16, .16);
+    stroke: rgba(120, 205, 255, .18);
+    filter: none;
+  }
+  #zone-layer .zone.selected {
+    fill: rgba(10, 24, 44, .18);
+    stroke: rgba(160, 235, 255, .95);
+    stroke-width: 1.7;
+    filter: drop-shadow(0 0 7px rgba(80, 200, 255, .8));
+    animation: zonePulse 1.7s ease-in-out infinite;
+  }
+  #zone-layer .zone-glyph circle,
+  #zone-layer .zone-glyph path {
+    fill: none;
+    stroke: rgba(150, 215, 255, .22);
+    stroke-width: 1;
+  }
+  @keyframes zonePulse {
+    0%, 100% { stroke-opacity: .55; }
+    50% { stroke-opacity: 1; }
+  }
+}
+
+@media (orientation: landscape) {
+  /* one soft shadow per occupied zone, in the cell's own plane */
+  #zone-layer .zone-shadow {
+    fill: rgba(0, 0, 0, .55);
+    stroke: none;
+    pointer-events: none;
+  }
+}
+
+/* the slot that wraps an occupied card has no box of its own: its only child
+   is absolutely positioned, so its height is zero, and the base .slot rule is
+   overflow:hidden, which clipped the card away entirely. display:contents
+   removes that box, so the card is the grid item again in its own column and
+   the field transform has a stable box to measure. */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .zones > .slot { display: contents !important; }
+}
+
+/* the field card lost its painted face: .minion's own background and border
+   (a flat dark gradient and a hairline) come after .card in the cascade, so
+   the frame image never showed and a monster on the board looked like a dark
+   panel instead of one of his cards. On the board the card wears the same
+   face it wears in the hand. */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .zones .minion {
+    background: #0b0f2a url(../img/card/front.webp) center center / 100% 100% no-repeat !important;
+    border: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .setcard {
+    border: 0 !important;
+  }
+}
+
+@media (orientation: landscape) {
+  /* the face, not a poster: on the board the card keeps the face it has in the
+     hand and in the detail panel. These four rules undo the field's own
+     enlargements, which had blown the illustration out to the whole card and
+     the name band to a quarter of it. The card is the frame's own 2:3, so the
+     hand card's own percentages land in the frame's compartments exactly. */
+  html[data-land="on"] #screen-game .zones .c-art {
+    position: absolute !important;
+    inset: auto !important;
+    left: 2.7% !important; top: 14.2% !important;
+    width: 90.7% !important; height: 40.2% !important;
+    border-radius: 2.6cqw !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-art .art-svg {
+    width: 100% !important; height: 100% !important;
+    margin-left: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-band {
+    left: 24.6% !important; top: 4.4% !important;
+    width: 58.6% !important; height: 7.8% !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-name {
+    font-size: 4.2cqw !important; line-height: 1.05 !important;
+  }
+}
+
+/* =====================================================================
+   SIJAL FIX, round 1: a face-up set card wears its own frame.
+   His ui.js emits the classes is-spell / is-trap while the frames are keyed
+   to spell / trap, so a revealed spell had no frame at all. The box itself
+   comes from ui.js (the cell), not from here: an absolute box declared here
+   would shift the card off its cell.
+   ===================================================================== */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .zones .setcard.face-up.is-spell {
+    background: #0b0f2a url(../img/card/front-spell.webp) center center / 100% 100% no-repeat !important;
+    border: 0 !important;
+  }
+  html[data-land="on"] #screen-game .zones .setcard.face-up.is-trap {
+    background: #0b0f2a url(../img/card/front-trap.webp) center center / 100% 100% no-repeat !important;
+    border: 0 !important;
+  }
+}
+/* =====================================================================
+   SIJAL, 01:23: the set card takes the same cell box as a monster, so every
+   row of the board is built the same way. Face down, his own card back covers
+   the cell (cropped, never stretched). Revealed, the spell or trap keeps the
+   same box and its illustration covers the cell under his name band.
+   ===================================================================== */
+@media (orientation: landscape) {
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 5px !important;
+    overflow: hidden !important;
+    background: #05070d !important;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .55) !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .card-back-img {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    display: block !important;
+    margin: 0 !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .set-mark {
+    position: absolute !important;
+    left: 50% !important; bottom: 6% !important;
+    transform: translateX(-50%) !important;
+    z-index: 7 !important;
+    font-size: 2.4cqw !important;
+    padding: .1em .5em !important;
+    border-radius: 999px !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    overflow: hidden !important;
+    background: #0b0f2a url(../img/card/front-spell.webp) center center / 100% 100% no-repeat !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc.is-trap .sp-face {
+    background-image: url(../img/card/front-trap.webp) !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-art {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    opacity: .92 !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-art .art-svg,
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-art svg {
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-band {
+    display: flex !important;
+    position: absolute !important;
+    left: 3px !important; right: 3px !important; top: 3px !important;
+    height: 27% !important;
+    margin: 0 !important;
+    padding: 0 4% !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(180deg, rgba(5, 9, 24, .94) 0%, rgba(5, 9, 24, .62) 78%, rgba(5, 9, 24, 0) 100%) !important;
+    border-radius: 3px 3px 0 0 !important;
+    overflow: hidden !important;
+    z-index: 6 !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-name {
+    display: block !important;
+    font-size: 4.4cqw !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    color: #ffe6ad !important;
+    text-shadow: 0 1px 2px #000, 0 0 6px #000 !important;
+  }
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-stats,
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-meta,
+  html[data-land="on"][data-fieldmode="land"] #screen-game .zones .setcard.landc .sp-face .c-lvl {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   SIJAL, 01:30: two cosmetic defects from the landscape pass.
+   1. the opponent's taunt bubble sat over the opponent's grave panel and hid
+      its count. It keeps his bubble and his timing; it now sits just above the
+      hand, clear of the right-hand grave column.
+   2. a monster in defense position was almost indistinguishable: his own
+      .pos-def rule is a faint inset ring, and on a cell-sized card it vanished.
+      The ring and the defence plate are lit in his own blue.
+   ===================================================================== */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game #foe-say {
+    left: auto !important;
+    right: 96px !important;
+    bottom: calc(var(--handstrip) + 4px) !important;
+    max-width: 30vw !important;
+  }
+  html[data-land="on"] #screen-game .zones .minion.landc.pos-def {
+    box-shadow: inset 0 0 0 2px rgba(120, 190, 255, .85),
+                inset 0 0 20px rgba(70, 140, 240, .35) !important;
+  }
+  html[data-land="on"] #screen-game .zones .minion.landc.pos-def .c-hp,
+  html[data-land="on"] #screen-game .zones .minion.landc.pos-def .c-hp .num {
+    color: #9fd6ff !important;
+    text-shadow: 0 0 8px rgba(120, 190, 255, .9), 0 1px 2px #000 !important;
+  }
+}
+
+/* =====================================================================
+   SIJAL, 01:57: the name inside its painted bar, on every row.
+   Main's crop showed the far row's name drawn above its own blue plate and
+   cut by the card's top edge: the far rows carry an id rule that made the
+   name 17cqw (38px) inside an 11px plate, and fitNames only measured the
+   name against itself, so nothing ever shrank it. The plate is now the
+   frame's own painted bar (measured on the render: 2.8% from the card's top,
+   11.6% of its height, starting right of the blue gem), and ui.js sizes the
+   line to the plate's inner height as well as its width, so no glyph can
+   reach the card's edge.
+   ===================================================================== */
+@media (orientation: landscape) {
+  html[data-land="on"] #screen-game .zones .c-band {
+    left: 24.6% !important; top: 2.8% !important;
+    width: 58.6% !important; height: 11.6% !important;
+    padding: 0 2% !important;
+    display: flex !important; align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+  html[data-land="on"] #screen-game .zones .c-name {
+    font-size: 6.4cqw !important;
+    line-height: 1 !important; text-align: center !important;
+    white-space: nowrap !important;
+  }
+  /* the far rows carried their own 17cqw name, three and a half times what a
+     plate 11.6% tall can hold: sized here from the same plate as every other
+     row, at the id's specificity so it cannot win again */
+  html[data-land="on"] #screen-game #mon-p2 .minion .c-name,
+  html[data-land="on"] #screen-game #st-p2 .minion .c-name {
+    font-size: 6.4cqw !important;
+  }
+}

@@ -1,0 +1,1895 @@
+/* =====================================================================
+   DUEL FIELD — laid out on the approved artwork (www/img/field.jpg, 720x1280).
+   Every rect below is measured from that PNG by tools/measure-field.py and
+   converted to percentages by tools/gen-field.py, so the board scales with the
+   image and the cards sit inside the drawn cells.
+   ===================================================================== */
+#screen-game { padding: 0; background: #07050a; overflow: hidden; }
+#screen-game .field {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 0.5625));
+  height: min(100cqh, calc(100cqw / 0.5625));
+  margin: 0 auto;
+  background: #07050a;
+  overflow: hidden;
+}
+#screen-game .field-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; object-fit: fill; user-select: none; -webkit-user-drag: none;
+}
+#screen-game .abs { position: absolute; }
+
+/* the four rows of five cells */
+#screen-game .zones {
+  position: absolute;
+  display: grid;
+  /* minmax(0, 1fr), not 1fr: a 1fr column may not shrink below its content's
+     min-content width, so one card with long text on a device with a large
+     system font could widen its own column and push the card out through the
+     frame. With the minimum pinned to zero the column can never grow. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  overflow: hidden;
+}
+#screen-game .zones > .slot,
+#screen-game .zones > .minion,
+#screen-game .zones > .setcard { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+#screen-game .slot { background: transparent; border: none; box-shadow: none; }
+#screen-game .slot .zone-svg { width: 22%; height: auto; opacity: .10; }
+#screen-game #st-p2 { left: 30.694%; top: 24.922%; width: 58.333%; height: 8.984%; }
+#screen-game #mon-p2 { left: 30.694%; top: 34.609%; width: 58.333%; height: 8.75%; }
+#screen-game #mon-p1 { left: 30.694%; top: 51.719%; width: 58.333%; height: 8.828%; }
+#screen-game #st-p1 { left: 30.694%; top: 61.25%; width: 58.333%; height: 8.828%; }
+#screen-game #medal { left: 30.694%; top: 45.078%; width: 58.333%; height: 5.078%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#screen-game #panel-card { left: 11.944%; top: 10.938%; width: 15.278%; height: 16.328%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+#screen-game #panel-name { left: 11.944%; top: 29.141%; width: 15.278%; height: 4.766%; display: flex; align-items: center; justify-content: center; text-align: center; }
+#screen-game #panel-desc { left: 11.944%; top: 35.469%; width: 15.278%; height: 34.453%; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+
+/* the card display in the left slot, the name and the effect text in its plaques */
+#screen-game #panel-card .card { width: 86%; height: auto; aspect-ratio: 100 / 140; }
+#screen-game #panel-card .card .c-text { display: none; }
+#screen-game #panel-name {
+  font: 800 clamp(9px, 2.6cqw, 15px)/1.25 "Noto Kufi Arabic", system-ui;
+  color: #ffe9bf; text-shadow: 0 1px 2px #000, 0 0 10px rgba(255, 180, 70, .35);
+  padding: 0 6%;
+}
+#screen-game #panel-desc {
+  font: 600 clamp(8px, 2.1cqw, 13px)/1.45 "Noto Kufi Arabic", system-ui;
+  color: #efdcb8; padding: 4% 7%; align-items: flex-start;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* the turn indicator sits on the winged-sun band */
+#screen-game #medal .wing-sun { width: 62%; }
+#screen-game .turn-badge {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  pointer-events: none;
+}
+#screen-game #turn-pill {
+  font: 800 clamp(8px, 2.1cqw, 13px)/1 "Noto Kufi Arabic", system-ui;
+  color: #241606; padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, #ffe6a8, #d8a94a);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+}
+#screen-game #turn-pill.foe { background: linear-gradient(180deg, #ffc9a0, #c9764a); }
+#screen-game .turn-num {
+  font: 800 clamp(7px, 1.8cqw, 11px)/1 "Noto Kufi Arabic", system-ui;
+  color: #f0d9a8; text-shadow: 0 1px 3px #000;
+}
+
+/* HUD: opponent across the top stone, you on the floor strip */
+#screen-game .hud {
+  position: absolute; display: flex; align-items: center; gap: 6px;
+  font: 700 clamp(8px, 2cqw, 12px)/1.2 "Noto Kufi Arabic", system-ui; color: #f2e3c4;
+}
+#screen-game .hud .plaque {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 9px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(28, 18, 10, .92), rgba(12, 8, 6, .95));
+  border: 1px solid rgba(226, 186, 108, .55);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .7), inset 0 0 12px rgba(255, 170, 60, .12);
+}
+#screen-game .hud .hp { color: #ffd489; font-weight: 900; font-size: 1.35em; }
+#screen-game .hud .lbl { color: #b9a480; font-size: .82em; }
+#screen-game .hud .dot-sep { width: 1px; height: 1.1em; background: rgba(226, 186, 108, .35); }
+#screen-game #hud-p2 { left: 30%; top: 2.4%; right: 2%; justify-content: flex-end; }
+#screen-game #hud-p1 { left: 2%; right: 2%; bottom: 1.2%; justify-content: space-between; }
+
+/* the hand lives on the floor band */
+#screen-game #hand-p1 {
+  position: absolute; left: 4%; right: 4%; bottom: 9.5%;
+  height: 20%; display: flex; align-items: flex-end; justify-content: center;
+  overflow: visible;
+}
+#screen-game #hand-p1 .card { width: clamp(48px, 13.5cqw, 68px); margin: 0 -6px; }
+#screen-game #card-peek { bottom: 31%; }
+
+/* the log button rides the bottom frieze band */
+#screen-game #btn-log {
+  position: absolute; right: 3%; top: 71.8%;
+  font: 800 clamp(8px, 2cqw, 12px)/1 "Noto Kufi Arabic", system-ui;
+  color: #1e1405; padding: 5px 12px; border-radius: 999px; border: none;
+  background: linear-gradient(180deg, #ffe1a0, #cfa64a);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .65);
+}
+#screen-game #mana-p1 { display: none; }
+
+/* panel text keeps its line breaks */
+#screen-game #panel-desc { white-space: pre-line; }
+#screen-game .hud .plaque.targetable { box-shadow: 0 0 0 2px #ff7a4d, 0 0 18px rgba(255, 110, 60, .6); }
+#screen-game #hud-p1 .avatar, #screen-game #hud-p2 .avatar { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none; }
+#screen-game #hud-p1 .avatar svg, #screen-game #hud-p2 .avatar svg { width: 100%; height: 100%; display: block; }
+#screen-game .mana { display: flex; gap: 2px; align-items: center; }
+#screen-game .mana .pip { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(180deg, #ffe6a8, #d8a94a); box-shadow: 0 0 4px rgba(255, 200, 120, .6); }
+#screen-game .mana .pip.spent { background: #3a2f22; box-shadow: none; }
+#screen-game .mana .pip.locked { background: #241d16; box-shadow: none; opacity: .5; }
+#screen-game .zones > .slot { display: flex; align-items: center; justify-content: center; }
+#screen-game .zones > .minion, #screen-game .zones > .setcard { border-radius: 7px; }
+#screen-game .zones { pointer-events: auto; }
+
+/* the field is centred in the viewport; the left panel is the card display,
+   so the floating preview is no longer needed */
+#screen-game.on { display: flex; align-items: center; justify-content: center; }
+#screen-game .peek { display: none; }
+
+/* the letterbox above and below the artwork is warm stone, not black */
+#screen-game { background: radial-gradient(120% 90% at 50% 42%, #1d1509 0%, #100b06 62%, #070504 100%); }
+#screen-game .field { background: transparent; }
+#screen-game #hud-p1 { bottom: 2.6%; }
+
+/* the end-turn button reads as a gold plaque on the floor strip */
+#screen-game #btn-end {
+  font: 800 clamp(8px, 2.1cqw, 12px)/1 "Noto Kufi Arabic", system-ui;
+  color: #1e1405; padding: 6px 14px; margin: 0; border-radius: 999px;
+  border: 1px solid rgba(255, 226, 160, .85);
+  background: linear-gradient(180deg, #ffe1a0, #cfa64a);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+#screen-game #btn-end:disabled { opacity: .45; }
+/* the two keys a turn runs on: قتال advances the phase, إنهاء الدور ends the
+   turn. They share one raised gold treatment and are the only controls with
+   it, so the rest of the row reads as secondary */
+#screen-game #btn-end.turn-key,
+#screen-game #btn-phase.turn-key {
+  font-weight: 800; letter-spacing: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .72), 0 1px 0 rgba(255, 255, 255, .5) inset,
+    0 -2px 6px rgba(120, 70, 10, .45) inset;
+  transform: translateY(-1px);
+}
+#screen-game #btn-phase.turn-key.advance {
+  color: #2a1c05;
+  background: linear-gradient(180deg, #fff0c4, #e8bf68 62%, #c79a3c);
+  border: 1px solid rgba(255, 240, 200, .95);
+}
+#screen-game #btn-end.turn-key:disabled,
+#screen-game #btn-phase.turn-key:disabled {
+  transform: none;
+  box-shadow: none;
+}
+#screen-game #btn-end.wait { background: linear-gradient(180deg, #9a8d76, #4a423a); color: #efe4d0; box-shadow: none; }
+
+/* the hand and the panel card keep their size relative to the field on big screens */
+#screen-game #hand-p1 .card { width: clamp(52px, 13.2cqw, 96px); margin: 0 -6px; }
+#screen-game #panel-card .card { width: 96%; }
+
+/* =====================================================================
+   LAYOUT v4 — readable panel, hand on the floor band, turn banner beside
+   the medallion, and a cell-size card that is mostly illustration.
+   ===================================================================== */
+
+/* 1) the left panel carries the card image and its name only; the effect
+      is a two-line teaser, the full text lives in the enlarged popup */
+#screen-game #panel-desc {
+  font: 700 clamp(8px, 1.85cqw, 13px)/1.35 "Noto Kufi Arabic", system-ui;
+  color: #e6d3ad; padding: 6% 9%;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  white-space: normal; overflow: hidden; text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* 2) the hand sits on the floor band, right under the board */
+#screen-game #hand-p1 {
+  top: 74.2%; bottom: auto; left: 2.5%; right: 2.5%;
+  height: 24%; align-items: flex-start;
+}
+#screen-game #hand-p1 .card { width: clamp(58px, 15.5cqw, 120px); margin: 0 -5px; }
+
+/* 3) the turn banner sits at the end of the band, clear of the gold disc */
+#screen-game .turn-badge {
+  left: .6%; top: 50%; transform: translateY(-50%);
+  flex-direction: row; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(30, 20, 10, .95), rgba(10, 7, 5, .97));
+  border: 1px solid rgba(226, 186, 108, .6);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .75);
+}
+#screen-game #turn-pill { box-shadow: none; }
+#screen-game .turn-num { white-space: nowrap; }
+
+/* 4) at cell size the illustration takes the space, name and stats read */
+#screen-game .zones > .minion, #screen-game .zones > .card, #screen-game .zones > .setcard {
+  font-size: clamp(7.5px, 1.62cqw, 13px);
+}
+#screen-game .zones .c-meta { display: none; }
+#screen-game .zones .c-text { display: none !important; }
+#screen-game .zones .c-band { padding: .12em .22em .06em; }
+#screen-game .zones .c-name {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block; font-size: 1.06em; line-height: 1.15;
+}
+#screen-game .zones .c-art { flex: 1 1 auto; margin: 1px 1px 0; }
+#screen-game .zones .c-stats { font-size: 1.2em; padding: 0 .16em .1em; }
+#screen-game .zones .c-atk, #screen-game .zones .c-hp { padding: .04em .3em .04em .2em; }
+#screen-game .zones .st-ico { width: 1.1em; height: 1.1em; }
+#screen-game .zones .c-lvl { top: .55em; }
+#screen-game .zones .c-cost { width: 1.75em; height: 1.75em; font-size: .95em; }
+
+/* 5) the enlarged reading card: full effect text, comfortable size */
+#screen-game .peek.on { display: flex !important; }
+#screen-game #card-peek { bottom: 26%; width: min(34%, 300px); }
+#screen-game #card-peek .card {
+  width: 100%; height: auto; aspect-ratio: 100 / 140;
+  font-size: clamp(11px, 2.9cqw, 22px);
+}
+#screen-game #card-peek .card .c-name { font-size: 1em; }
+#screen-game #card-peek .card .c-text { display: flex; font-size: .62em; line-height: 1.28; }
+#screen-game #card-peek .card .c-stats { font-size: 1em; }
+#screen-game #card-peek .peek-hint { font-size: clamp(8px, 1.9cqw, 13px); padding: 3px 12px; }
+
+/* the approved artwork already carries the gold medallion: no second
+   winged-sun drawn on top of it */
+#screen-game #medal-wing { display: none; }
+
+/* cell names get two lines so nothing is cut mid-word */
+#screen-game .zones .c-name {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip;
+  font-size: 1em; line-height: 1.08; padding: 0 .1em;
+}
+
+/* a card with no effect text gives the whole face to the illustration */
+.card.no-text .c-art, .minion.no-text .c-art { flex: 1 1 auto; }
+
+/* =====================================================================
+   the wide plaque under the name is the card inspector: element, kind and
+   the numbers large enough to read from across the table
+   ===================================================================== */
+#screen-game #panel-desc {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  -webkit-line-clamp: unset; -webkit-box-orient: initial; white-space: normal;
+  padding: 4% 5%; overflow: hidden;
+}
+#screen-game #panel-desc .insp {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(4px, 1.1cqh, 14px); width: 100%;
+}
+#screen-game #panel-desc .insp-el {
+  display: flex; align-items: center; gap: .45em;
+  font: 800 clamp(9px, 2.2cqw, 16px)/1 "Noto Kufi Arabic", system-ui;
+  color: #ffe9bf; text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, .6);
+}
+#screen-game #panel-desc .insp-dot {
+  width: .85em; height: .85em; border-radius: 50%; flex: none;
+  background: var(--el-col); box-shadow: 0 0 8px var(--el-col), 0 0 2px #000 inset;
+}
+#screen-game #panel-desc .insp-kind {
+  font: 700 clamp(7px, 1.7cqw, 12px)/1 "Noto Kufi Arabic", system-ui;
+  color: #b7a684; margin-top: -.4em;
+}
+#screen-game #panel-desc .insp-stat {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+#screen-game #panel-desc .insp-ico { color: #ffd489; display: block; line-height: 0; }
+#screen-game #panel-desc .insp-ico svg { width: clamp(12px, 3cqw, 22px); height: auto; display: block; }
+#screen-game #panel-desc .insp-stat b {
+  font: 900 clamp(18px, 4.8cqw, 34px)/1 "Noto Kufi Arabic", system-ui;
+  color: #ffe3ae; text-shadow: 0 2px 6px #000;
+}
+#screen-game #panel-desc .insp-stat small {
+  font: 700 clamp(6px, 1.5cqw, 11px)/1 "Noto Kufi Arabic", system-ui;
+  color: #a99c86;
+}
+
+/* the inspector fills the whole plaque instead of hugging the middle */
+#screen-game #panel-desc { justify-content: space-evenly; padding: 3% 5%; }
+#screen-game #panel-desc .insp { justify-content: space-evenly; height: 100%; gap: clamp(2px, .8cqh, 10px); }
+#screen-game #panel-desc .insp-stat b { font-size: clamp(22px, 5.8cqw, 42px); }
+#screen-game #panel-desc .insp-el { font-size: clamp(10px, 2.4cqw, 18px); }
+#screen-game #panel-desc .insp-kind { font-size: clamp(8px, 1.9cqw, 13px); }
+#screen-game #panel-desc .insp-ico svg { width: clamp(14px, 3.4cqw, 26px); }
+#screen-game #panel-desc .insp-stat small { font-size: clamp(7px, 1.7cqw, 12px); }
+
+/* =====================================================================
+   CARD FACE v5 — the illustration fills the whole card. Name and type sit
+   at the top on a dark scrim, ATK/DEF at the bottom on the same scrim,
+   effect text over the lower part of the art (in the enlarged card).
+   ===================================================================== */
+.card, .minion { position: relative; }
+.card .c-art, .minion .c-art {
+  position: absolute; inset: 0; margin: 0; flex: none; z-index: 0;
+  border-radius: inherit;
+}
+.card .c-art::after, .minion .c-art::after { display: none; }
+.card .c-band, .minion .c-band {
+  position: relative; z-index: 2; flex: none;
+  background: linear-gradient(180deg, rgba(4, 6, 12, .95) 0%, rgba(4, 6, 12, .74) 58%, rgba(4, 6, 12, 0) 100%);
+  border-top: none; padding: .28em .32em .85em;
+  box-shadow: inset 0 2px 0 rgba(var(--el), .65);
+}
+.card .c-text, .minion .c-text {
+  position: relative; z-index: 2; margin-top: auto; flex: 0 0 auto;
+  background: linear-gradient(0deg, rgba(4, 6, 12, .95) 0%, rgba(4, 6, 12, .82) 72%, rgba(4, 6, 12, 0) 100%);
+  padding: .55em .4em .1em; max-height: 50%;
+}
+.card .c-stats, .minion .c-stats {
+  position: relative; z-index: 2; flex: none;
+  background: linear-gradient(0deg, rgba(4, 6, 12, .93) 0%, rgba(4, 6, 12, .55) 60%, rgba(4, 6, 12, 0) 100%);
+  padding: .25em .26em .2em;
+}
+/* the cost orb and the level pips clear the name band */
+.card .c-cost, .minion .c-cost { top: 2.55em; left: .3em; }
+.card .c-lvl, .minion .c-lvl { top: 2.75em; }
+
+/* the element and kind stay visible at cell size now that the band sits
+   on the art instead of taking its own row */
+#screen-game .zones .c-meta { display: flex; font-size: .66em; }
+
+/* the info toast sits above the card, never over the hand */
+
+/* an unaffordable card in hand keeps its picture readable: the frame dims,
+   the art only loses a little light */
+.card.dead { filter: none; opacity: 1; }
+.card.dead .c-art, .minion.dead .c-art { filter: saturate(.72) brightness(.82); }
+.card.dead .c-band, .card.dead .c-stats, .card.dead .c-text { opacity: .62; }
+.card.dead { border-color: rgba(120, 104, 78, .55); box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.6); }
+
+/* =====================================================================
+   CARD FACE v6 — the illustration owns the top of the card, and a solid
+   panel at the bottom carries the name, then the type, then the effect
+   text, with the numbers on their own strip underneath.
+   ===================================================================== */
+.card, .minion { display: flex; flex-direction: column; }
+
+.card .c-art, .minion .c-art {
+  position: relative; inset: auto; order: 0;
+  flex: 1 1 auto; min-height: 0; width: 100%; margin: 0; z-index: 0;
+  border-radius: inherit; overflow: hidden;
+}
+.card .c-art::after, .minion .c-art::after {
+  display: block; content: ""; position: absolute; inset: auto 0 0 0; height: 30%;
+  z-index: 3; pointer-events: none;
+  background: linear-gradient(0deg, rgba(5, 7, 13, .92), rgba(5, 7, 13, 0));
+}
+
+.card .c-band, .minion .c-band {
+  order: 1; position: relative; z-index: 2; flex: none;
+  background: linear-gradient(180deg, #0d1018 0%, #05070d 100%);
+  border-top: 1px solid rgba(var(--el), .85);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, .85), inset 0 2px 6px rgba(0, 0, 0, .6);
+  padding: .2em .3em .08em;
+}
+.card .c-text, .minion .c-text {
+  order: 2; position: relative; z-index: 2; margin: 0; flex: none;
+  background: #05070d; padding: .06em .3em .12em; max-height: none;
+}
+.card .c-stats, .minion .c-stats {
+  order: 3; position: relative; z-index: 2; flex: none;
+  background: #05070d; padding: .08em .3em .16em;
+  border-top: 1px solid rgba(255, 226, 172, .16);
+}
+
+/* the cost orb and the rarity pips sit on the illustration now */
+.card .c-cost, .minion .c-cost { top: .2em; left: .2em; }
+.card .c-lvl, .minion .c-lvl { top: .3em; }
+
+/* the numbers keep their own box so they can tick down instead of jumping */
+.c-stats .num { font-variant-numeric: tabular-nums; font-weight: 900; }
+.c-stats .c-atk .num, .c-stats .c-hp .num { display: inline-block; min-width: .62em; }
+
+/* at cell size the panel is tight: one line of keywords still fits */
+#screen-game .zones .c-text {
+  display: -webkit-box !important; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden; font-size: .58em; line-height: 1.12; text-align: center;
+  color: rgba(var(--el2), .92); padding: .02em .2em .1em;
+}
+#screen-game .zones .c-band { padding: .16em .24em .06em; }
+#screen-game .zones .c-name { font-size: .94em; line-height: 1.06; }
+#screen-game .zones .c-meta { font-size: .6em; line-height: 1.1; }
+#screen-game .zones .c-stats { font-size: 1.12em; padding: .06em .26em .14em; }
+#screen-game .zones .c-cost { width: 1.6em; height: 1.6em; font-size: .9em; top: .22em; left: .22em; }
+#screen-game .zones .c-lvl { top: .34em; }
+
+/* the enlarged card keeps the same order, with the whole effect text */
+#screen-game #card-peek .card .c-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* =====================================================================
+   FX — motion for summons, attacks, damage and turn changes.
+   Transforms and opacity only; nothing here changes layout.
+   ===================================================================== */
+/* one smooth arc out and back: it gathers speed, reaches the target exactly on
+   the hit, then glides home through a decelerating curve and settles with a
+   whisper of overshoot. Nothing starts or stops dead. */
+@keyframes fxLunge {
+  0% {
+    transform: perspective(760px) rotateX(11deg) translate(0, 0) scale(var(--cs, 1.62)) rotate(0deg);
+    animation-timing-function: cubic-bezier(.45, 0, .72, .5);
+  }
+  32% {
+    transform: perspective(760px) rotateX(11deg) translate(var(--dx, 0px), var(--dy, 0px)) scale(calc(var(--cs, 1.62) * 1.09)) rotate(var(--lrot, 6deg));
+    filter: drop-shadow(0 0 10px rgba(255, 214, 140, .35));
+    animation-timing-function: cubic-bezier(.4, 0, .6, 1);
+  }
+  44% {
+    transform: perspective(760px) rotateX(11deg) translate(var(--dx, 0px), var(--dy, 0px)) scale(calc(var(--cs, 1.62) * 1.08)) rotate(var(--lrot, 6deg));
+    filter: drop-shadow(0 0 8px rgba(255, 214, 140, .28));
+    animation-timing-function: cubic-bezier(.42, 0, .35, 1);
+  }
+  94% {
+    transform: perspective(760px) rotateX(11deg) translate(calc(var(--dx, 0px) * -.035), calc(var(--dy, 0px) * -.035)) scale(calc(var(--cs, 1.62) * 1.01)) rotate(calc(var(--lrot, 6deg) * -.12));
+    animation-timing-function: cubic-bezier(.35, 0, .4, 1);
+  }
+  100% {
+    transform: perspective(760px) rotateX(11deg) translate(0, 0) scale(var(--cs, 1.62)) rotate(0deg);
+    filter: none;
+  }
+}
+.minion.fx-lunge {
+  animation: fxLunge var(--lunge-dur, 190ms) both;
+  z-index: 44; will-change: transform, filter;
+  transform-origin: 50% 60%;
+}
+
+@keyframes fxHit {
+  0%   { filter: none; transform: translateX(0); }
+  12%  { filter: brightness(1.85) saturate(1.35) drop-shadow(0 0 10px rgba(255, 80, 60, .85)); transform: translateX(-3px); }
+  40%  { transform: translateX(3px); }
+  70%  { transform: translateX(-1px); }
+  100% { filter: none; transform: translateX(0); }
+}
+.minion.fx-hit, .card.fx-hit { animation: fxHit 340ms ease-out; }
+
+@keyframes fxSummon {
+  0%   { opacity: 0; transform: translateY(-28px) scale(.84); }
+  58%  { opacity: 1; transform: translateY(2px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.minion.fx-summon, .card.fx-summon { animation: fxSummon 460ms cubic-bezier(.2, .8, .3, 1); }
+.fx-ring {
+  position: absolute; inset: 0; z-index: 7; pointer-events: none; border-radius: 9px;
+  border: 2px solid rgba(255, 231, 170, .95);
+  box-shadow: 0 0 14px rgba(255, 214, 140, .75) inset, 0 0 12px rgba(255, 214, 140, .55);
+  animation: fxRing 520ms ease-out forwards;
+}
+@keyframes fxRing {
+  0%   { opacity: .95; transform: scale(.7); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+.fx-flash {
+  position: fixed; z-index: 55; pointer-events: none; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(.4);
+  background: radial-gradient(circle, rgba(var(--fx-col), .95) 0%, rgba(var(--fx-col), .45) 36%, rgba(var(--fx-col), 0) 70%);
+  animation: fxFlash 300ms ease-out forwards;
+}
+@keyframes fxFlash {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.32); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+}
+
+@keyframes fxShake {
+  0%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(calc(var(--fx-amp, 3px) * -1), calc(var(--fx-amp, 3px) * .35)); }
+  38% { transform: translate(var(--fx-amp, 3px), calc(var(--fx-amp, 3px) * -.45)); }
+  62% { transform: translate(calc(var(--fx-amp, 3px) * -.55), calc(var(--fx-amp, 3px) * .3)); }
+  84% { transform: translate(calc(var(--fx-amp, 3px) * .45), 0); }
+}
+#screen-game.fx-shake { animation: fxShake var(--fx-shake-dur, 200ms) ease-out; }
+
+.fx-turn {
+  position: absolute; left: 50%; top: 41%; z-index: 44; pointer-events: none;
+  transform: translate(-50%, -50%);
+  font: 900 clamp(24px, 6.6cqw, 48px)/1 "Noto Kufi Arabic", system-ui;
+  color: #ffeec4; letter-spacing: .03em; white-space: nowrap;
+  text-shadow: 0 0 26px rgba(255, 190, 90, .7), 0 4px 16px #000;
+  padding: .16em .7em; border-radius: 999px;
+  background: radial-gradient(62% 100% at 50% 50%, rgba(8, 10, 18, .86), rgba(8, 10, 18, 0) 76%);
+  animation: fxTurn 1100ms ease-out forwards;
+}
+.fx-turn.foe { color: #ffcabd; text-shadow: 0 0 26px rgba(255, 110, 80, .6), 0 4px 16px #000; }
+@keyframes fxTurn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
+  16%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  72%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+.fx-think {
+  position: absolute; top: 17%; left: 50%; transform: translateX(-50%); z-index: 38;
+  display: flex; gap: 6px; align-items: center;
+  padding: 6px 13px; border-radius: 999px;
+  background: rgba(8, 10, 18, .74); border: 1px solid rgba(227, 193, 105, .38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .6);
+}
+.fx-think i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--gold2);
+  animation: fxDot 900ms ease-in-out infinite;
+}
+.fx-think i:nth-child(2) { animation-delay: 140ms; }
+.fx-think i:nth-child(3) { animation-delay: 280ms; }
+@keyframes fxDot {
+  0%, 100% { opacity: .22; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* damage numbers land harder than a heal */
+.float.dmg { font-size: 19px; }
+.float.dmg.big { font-size: 26px; text-shadow: 0 0 12px rgba(255, 120, 90, .8), 0 2px 6px #000; }
+.float.hit {
+  font-size: 23px; font-weight: 800; color: #ffe0b0; letter-spacing: .01em;
+  text-shadow: 0 0 16px rgba(255, 120, 50, .95), 0 0 4px #000, 0 2px 6px #000;
+  animation: hitNum 560ms cubic-bezier(.3, .7, .3, 1) forwards;
+  /* a number can land on gold stone as easily as on the dark bar, so it
+     carries its own dark plate instead of relying on the background */
+  padding: 1px 8px 2px; border-radius: 9px;
+  background: radial-gradient(70% 100% at 50% 50%, rgba(6, 4, 2, .88), rgba(6, 4, 2, .52));
+}
+@keyframes hitNum {
+  0%   { opacity: 0; transform: translateY(5px) scale(.7); filter: blur(1px); }
+  20%  { opacity: 1; transform: translateY(-2px) scale(1.14); filter: blur(0); }
+  34%  { transform: translateY(-5px) scale(1); }
+  70%  { opacity: .95; transform: translateY(-18px) scale(1); }
+  100% { opacity: 0; transform: translateY(-32px) scale(.98); }
+}
+
+/* the same numbers on the top bar fall into the board, because rising from
+   the first row of pixels means leaving the screen */
+@keyframes hitNumDown {
+  0%   { opacity: 0; transform: translateY(-5px) scale(.7); filter: blur(1px); }
+  20%  { opacity: 1; transform: translateY(2px) scale(1.14); filter: blur(0); }
+  34%  { transform: translateY(5px) scale(1); }
+  70%  { opacity: .95; transform: translateY(18px) scale(1); }
+  100% { opacity: 0; transform: translateY(32px) scale(.98); }
+}
+@keyframes floatDown {
+  0%   { opacity: 0; transform: translateY(-6px) scale(.9); }
+  25%  { opacity: 1; transform: translateY(2px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(26px) scale(1); }
+}
+.float.down.hit { animation-name: hitNumDown; }
+.float.down { animation-name: floatDown; }
+
+/* the stand-in card has to sit above the board, or it hides behind the stone */
+.fx-ghost { position: fixed; z-index: 42; pointer-events: none; }
+
+/* hand cards: one line of effect text, so the illustration keeps its room */
+#screen-game #hand-p1 .card .c-text {
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden; font-size: .6em; line-height: 1.1; text-align: center;
+}
+#screen-game #hand-p1 .card .c-name { font-size: .92em; }
+
+/* =====================================================================
+   HAND v2 — bigger cards on the empty stone floor. The floor band is
+   tall enough for them; the fan overlap is set per count in ui.js.
+   ===================================================================== */
+#screen-game #hand-p1 {
+  top: 72.4%; bottom: auto; left: 2.2%; right: 2.2%;
+  height: 25.6%; align-items: flex-start;
+}
+#screen-game #hand-p1 .card {
+  width: clamp(88px, 20.5cqw, 170px);
+  height: calc(clamp(88px, 20.5cqw, 170px) * 104 / 70);
+  aspect-ratio: 70 / 104;
+  margin: 0 -6px;
+  font-size: clamp(9.6px, 2.2cqw, 18px);
+  transform-origin: 50% 130%;
+}
+#screen-game #hand-p1 .card .c-name { font-size: .95em; line-height: 1.1; }
+#screen-game #hand-p1 .card .c-meta { font-size: .66em; }
+#screen-game #hand-p1 .card .c-text {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; font-size: .62em; line-height: 1.18; text-align: center;
+}
+#screen-game #hand-p1 .card .c-stats { font-size: 1.15em; }
+#screen-game #hand-p1 .card .c-cost { width: 1.7em; height: 1.7em; font-size: .95em; }
+
+/* the picked card lifts clear of the fan and grows, so it reads whole */
+#screen-game #hand-p1 .card.selected {
+  transform-origin: 50% 120%;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .8), 0 0 0 2px var(--gold2), 0 0 26px rgba(255, 208, 120, .5);
+}
+
+/* =====================================================================
+   SETS — the world picker on the menu, the set row in the deck builder,
+   and the two board states the new keywords add.
+   ===================================================================== */
+.pick-label {
+  align-self: stretch; text-align: start; padding: 0 4px 2px;
+  font-size: 11.5px; font-weight: 700; color: #a99c86; letter-spacing: .02em;
+}
+.world-pick {
+  display: flex; flex-wrap: wrap; gap: 6px; background: linear-gradient(180deg, #2c1a3c, #140b1d);
+  padding: 5px; border-radius: 14px; border: 1px solid var(--line);
+}
+.world-pick button {
+  flex: 1 1 calc(33.333% - 6px); appearance: none; border: 0; background: transparent; color: var(--dim);
+  font: inherit; font-weight: 700; font-size: 12px; padding: 9px 2px; border-radius: 10px; cursor: pointer;
+  line-height: 1.25;
+}
+.world-pick button.on { background: linear-gradient(180deg, #ffe6ad, #cf8f22); color: #1d1608; }
+.pick-note { font-size: 11px; color: #8d94a3; text-align: center; margin-top: 2px; line-height: 1.5; }
+
+.chips.sets { margin-bottom: 4px; }
+.chips.sets button { font-size: 11.5px; padding: 6px 11px; }
+.chips.sets button.on { background: linear-gradient(180deg, #ffe6ad, #cf8f22); color: #1d1608; }
+
+/* أشواك: the card bites back, so it reads with a green edge */
+.minion.has-thorns { box-shadow: 0 0 0 1.5px rgba(118, 214, 146, .55), 0 4px 12px rgba(0, 0, 0, .55); }
+.minion.has-thorns .m-kw { color: #9ff0b8; }
+/* a silenced creature keeps its numbers and loses its keywords */
+.minion.silenced { filter: saturate(.35) brightness(.92); }
+.minion.silenced .c-text { text-decoration: line-through; opacity: .7; }
+
+/* the fan is laid out every render, so the transform must land immediately
+   (a transition here makes the fit measurement read the old position) */
+#screen-game #hand-p1 .card { transition: box-shadow .14s ease, border-color .14s ease; }
+
+/* the summon ring sits just outside the card so the landing reads */
+.fx-ring { inset: -5px; }
+#screen-game .zones > .minion.fx-summon { overflow: visible; z-index: 8; }
+
+/* the enlarged card reads whole: above the lifted hand card, clear of it */
+#screen-game #card-peek { bottom: 32%; z-index: 24; }
+#screen-game #hand-p1 { z-index: 10; }
+
+/* =====================================================================
+   LAYOUT v7 — fitted to the real screen instead of a fixed 1280 canvas.
+   The board keeps the artwork's own proportions inside whatever height is
+   left, and the hand + health + mana + end turn live in their own strip at
+   the bottom, so nothing is ever pushed off the screen or covered.
+   ===================================================================== */
+#screen-game.active {
+  display: flex; flex-direction: column;
+  height: 100dvh; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+#screen-game #board-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow: hidden;
+}
+#screen-game .field {
+  flex: 0 0 auto; width: 100%; height: auto;
+  aspect-ratio: 720 / 1280;
+  margin: 0; overflow: hidden;
+  container-type: size;
+}
+#screen-game #bottom {
+  position: relative; flex: 0 0 auto; z-index: 20;
+  padding: 2px 2% 3px;
+  background: linear-gradient(180deg, #120d09 0%, #080605 100%);
+  border-top: 1px solid rgba(226, 186, 108, .30);
+  box-shadow: 0 -10px 20px rgba(0, 0, 0, .6);
+}
+#screen-game #hand-p1 {
+  position: relative; top: auto; bottom: auto; left: auto; right: auto;
+  height: auto; padding: 8px 0 14px;
+  display: flex; align-items: flex-end; justify-content: center;
+  overflow: visible;
+}
+#screen-game #hand-p1 .card {
+  width: var(--hcw, 90px);
+  height: calc(var(--hcw, 90px) * 104 / 70);
+  aspect-ratio: 70 / 104;
+  margin: 0 -5px;
+  font-size: calc(var(--hcw, 90px) * 0.105);
+  transform-origin: 50% 130%;
+}
+#screen-game #hud-p1 {
+  position: relative; top: auto; bottom: auto; left: auto; right: auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2%; padding: 3px 0 0;
+  font-size: clamp(9px, 3.2vw, 15px);
+}
+#screen-game #hud-p1 .plaque { font-size: 1em; flex-wrap: wrap; row-gap: 2px; }
+#screen-game #hud-p1 #btn-end { flex: none; }
+#screen-game #mana-p1 { display: flex; align-items: center; gap: 2px; }
+#screen-game #card-peek {
+  position: absolute; bottom: 100%; left: 50%;
+  transform: translateX(-50%);
+  width: min(52vw, 300px); margin-bottom: 6px; z-index: 30;
+}
+#screen-game #bottom { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+
+/* the board shows the artwork down to the floor line; the rest of the stone
+   continues in the strip below, so there is no dead band and no black bar */
+#screen-game .field { aspect-ratio: 720 / 920; }
+#screen-game .field-inner {
+  position: absolute; left: 0; top: 0; width: 100%;
+  height: calc(100% * 1280 / 920);
+}
+#screen-game #bottom {
+  flex: 1 1 auto;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px), linear-gradient(180deg, #241c14 0%, #171009 45%, #0a0806 100%);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, .55);
+  border-top: 1px solid rgba(226, 186, 108, .22);
+}
+
+#screen-game #mana-p1 { display: none; }
+#screen-game .hud .plaque {
+  flex-wrap: wrap; justify-content: center; max-width: 100%;
+  box-sizing: border-box; row-gap: 2px;
+}
+#screen-game #hud-p2 { left: 24%; }
+#screen-game #hud-p2 .plaque { justify-content: flex-end; }
+
+/* the board runs all the way down to the hand: no dead band between them */
+#screen-game .field {
+  aspect-ratio: auto; width: 100%; height: 100%;
+  background: linear-gradient(180deg, #14100b 0%, #0b0907 100%);
+}
+#screen-game .field-inner {
+  width: 100%; height: auto; aspect-ratio: 720 / 1280;
+  position: absolute; left: 0; top: 0;
+}
+#screen-game #bottom { flex: 0 0 auto; }
+#screen-game #hud-p2 { left: 20%; }
+#screen-game #hud-p2 .plaque {
+  flex-wrap: nowrap; white-space: nowrap;
+  font-size: clamp(7px, 2.5cqw, 12px); padding: 3px 7px;
+}
+
+/* ==========================================================================
+   FINAL card face: the cost gem and the rarity pips moved from the top of the
+   illustration into the bottom row, next to ATK/DEF (user request).
+   Everything is em-based so the face scales with the slot it is drawn in.
+   ========================================================================== */
+/* hand: the face scales with the slot width, never below 6.4px so it stays legible */
+#screen-game #hand-p1 .card { font-size: clamp(6.4px, calc(var(--hcw, 99px) * 0.098), 18px); }
+#screen-game #hand-p1 .card .c-stats { font-size: 1em; gap: .16em; padding: .08em .2em .18em; }
+#screen-game #hand-p1 .card .c-atk,
+#screen-game #hand-p1 .card .c-hp { font-size: .8em; padding: .05em .2em .05em .16em; gap: .14em; }
+
+/* board cells */
+#screen-game .zones .c-stats { font-size: 1.05em; gap: .14em; padding: .06em .18em .14em; }
+#screen-game .zones .c-atk,
+#screen-game .zones .c-hp { font-size: .78em; padding: .04em .18em .04em .14em; gap: .12em; }
+
+/* the cost gem + pips: same place on every card (hand, board, enlarged panel) */
+#screen-game #hand-p1 .card .c-cost,
+#screen-game .zones .c-cost,
+#screen-game #card-peek .card .c-cost,
+#screen-game #panel-card .card .c-cost {
+  position: static;
+  inset: auto;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: .82em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-weight: 900;
+  color: #1a1030;
+  background: radial-gradient(circle at 34% 26%, #f2e9ff, #b79bea 52%, #6b3ec2);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 0 0 1px rgba(74, 40, 132, .5), 0 1px 4px rgba(0, 0, 0, .6);
+}
+#screen-game #hand-p1 .card .c-costwrap,
+#screen-game .zones .c-costwrap,
+#screen-game #card-peek .card .c-costwrap,
+#screen-game #panel-card .card .c-costwrap {
+  display: inline-flex;
+  align-items: center;
+  gap: .12em;
+  flex: none;
+}
+#screen-game #hand-p1 .card .c-lvl,
+#screen-game .zones .c-lvl,
+#screen-game #card-peek .card .c-lvl,
+#screen-game #panel-card .card .c-lvl {
+  position: static;
+  inset: auto;
+  top: auto;
+  right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .12em;
+}
+#screen-game #hand-p1 .card .c-lvl i,
+#screen-game .zones .c-lvl i { width: .24em; height: .24em; }
+#screen-game #hand-p1 .card .c-pair,
+#screen-game .zones .c-pair,
+#screen-game #card-peek .card .c-pair,
+#screen-game #panel-card .card .c-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: .22em;
+  flex: none;
+}
+
+/* ---- cost gem sizing per surface, tuned so nothing clips ---- */
+/* hand: plenty of room, keep it readable */
+#screen-game #hand-p1 .card .c-cost { width: 1.6em; height: 1.6em; font-size: .86em; }
+#screen-game #hand-p1 .card .c-atk,
+#screen-game #hand-p1 .card .c-hp { font-size: .85em; padding: .05em .2em .05em .16em; gap: .14em; }
+#screen-game #hand-p1 .card .c-lvl i { width: .26em; height: .26em; }
+
+/* board cell: tight, but every number has to fit */
+#screen-game .zones .c-cost { width: 1.45em; height: 1.45em; font-size: .76em; }
+#screen-game .zones .c-atk,
+#screen-game .zones .c-hp { font-size: .74em; padding: .04em .14em .04em .12em; gap: .1em; }
+#screen-game .zones .c-lvl i { width: .2em; height: .2em; }
+#screen-game .zones .c-stats { gap: .1em; padding: .05em .16em .12em; }
+
+/* the enlarged card in the inspect panel */
+#screen-game #panel-card .card .c-cost { width: 1.45em; height: 1.45em; font-size: .78em; }
+#screen-game #panel-card .card .c-atk,
+#screen-game #panel-card .card .c-hp { font-size: .78em; padding: .05em .18em .05em .14em; gap: .12em; }
+#screen-game #panel-card .card .c-lvl i { width: .22em; height: .22em; }
+#screen-game #panel-card .card .c-stats { gap: .12em; padding: .06em .18em .14em; }
+
+/* the picked/peek card is large: keep the row comfortable */
+#screen-game #card-peek .card .c-cost { width: 1.6em; height: 1.6em; font-size: .86em; }
+/* board cell: one more notch down so the row never touches the edge */
+#screen-game .zones .c-cost { width: 1.38em; height: 1.38em; font-size: .74em; }
+#screen-game .zones .c-atk, #screen-game .zones .c-hp { font-size: .72em; padding: .04em .13em .04em .11em; }
+
+/* ==========================================================================
+   نظام المبارزة الكلاسيكي: شريط المراحل، لوحة السؤال (فخ/تقدمة)،
+   الكروت المقلوبة، ووضع الدفاع. كل القياسات نسبية عشان تفضل مظبوطة على
+   أي شاشة.
+   ========================================================================== */
+
+/* ---- phase bar ---- */
+#screen-game #bottom .toprow {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 4px 2px 2px; flex: 0 0 auto;
+}
+#screen-game #phase-bar {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(3px, .9vw, 8px);
+  flex: 1 1 auto; min-width: 0;
+}
+#screen-game #phase-bar .ph {
+  font-size: clamp(7.5px, 2.5vw, 12px);
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: #8d7c60;
+  background: rgba(28, 22, 15, .72);
+  border: 1px solid rgba(226, 186, 108, .18);
+  white-space: nowrap;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+#screen-game #phase-bar .ph.on {
+  color: #1a1206;
+  font-weight: 800;
+  background: linear-gradient(180deg, #ffe6a8, #d8a94a);
+  border-color: rgba(255, 236, 190, .9);
+  box-shadow: 0 0 10px rgba(255, 200, 120, .45);
+}
+#screen-game #phase-bar .ph.foe.on {
+  background: linear-gradient(180deg, #ffc9a0, #c9764a);
+  border-color: rgba(255, 220, 190, .9);
+}
+
+/* ---- the question sheet above the hand ---- */
+#screen-game #prompt { display: none; }
+#screen-game #prompt.on {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+  margin: 2px 0 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(52, 38, 18, .96), rgba(24, 17, 9, .96));
+  border: 1px solid rgba(226, 186, 108, .55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 226, 160, .18);
+}
+#screen-game #prompt .pr-txt {
+  font-size: clamp(9px, 3vw, 14px);
+  color: #f0e2c6;
+  line-height: 1.35;
+  flex: 1 1 55%;
+}
+#screen-game #prompt .pr-txt b { color: #ffd489; }
+#screen-game #prompt .pr-btns {
+  display: flex; gap: 6px; flex: 0 0 auto;
+}
+#screen-game #prompt .btn.small {
+  font-size: clamp(8.5px, 2.7vw, 13px);
+  padding: 5px 10px;
+}
+#screen-game #prompt .btn.primary {
+  background: linear-gradient(180deg, #ffe6a8, #c99b3f);
+  color: #241703;
+  border-color: rgba(255, 236, 190, .9);
+}
+#screen-game #prompt .btn[disabled] { opacity: .45; }
+
+/* ---- turn buttons ---- */
+#screen-game .turn-btns {
+  display: flex; align-items: center; gap: 6px; flex: none;
+}
+#screen-game #btn-phase {
+  width: auto; flex: 0 0 auto;
+  font: 800 clamp(8px, 2.3vw, 12px)/1 "Noto Kufi Arabic", system-ui;
+  padding: 6px 12px; margin: 0; border-radius: 999px;
+  background: linear-gradient(180deg, #4a3a22, #241a0e);
+  color: #f0e2c6;
+  border: 1px solid rgba(226, 186, 108, .45);
+}
+#screen-game #btn-phase:disabled { opacity: .4; }
+
+/* ---- face-down cards on the board ---- */
+#screen-game .zones > .minion.facedown {
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  background: linear-gradient(160deg, #2a1f14, #120c07);
+  border: 1px solid rgba(226, 186, 108, .35);
+  overflow: hidden;
+}
+#screen-game .zones > .minion.facedown svg,
+#screen-game .zones > .setcard svg {
+  width: 100%; height: 100%; display: block;
+}
+#screen-game .zones > .minion.facedown .set-mark,
+#screen-game .zones > .setcard .set-mark {
+  position: absolute; left: 0; right: 0; bottom: 2px;
+  text-align: center;
+  font-size: clamp(6px, 1.7cqw, 9px);
+  color: #ffd489;
+  text-shadow: 0 1px 2px #000;
+  letter-spacing: .04em;
+}
+
+/* ---- defense position: the DEF number is the live one ---- */
+#screen-game .minion.pos-def {
+  box-shadow: inset 0 0 0 2px rgba(120, 190, 255, .55), 0 0 10px rgba(90, 160, 240, .25);
+}
+#screen-game .zones .c-atk.on { color: #ffd489; }
+#screen-game .zones .c-hp.on { color: #9fd6ff; }
+
+/* ---- tribute picking ---- */
+#screen-game .minion.tribute-pick {
+  box-shadow: inset 0 0 0 2px rgba(255, 212, 137, .55);
+  cursor: pointer;
+}
+#screen-game .minion.picked {
+  box-shadow: inset 0 0 0 3px #ffd489, 0 0 16px rgba(255, 200, 120, .65);
+  transform: translateY(-3px);
+}
+
+/* ---- spell / trap kind tag on the card face ---- */
+#screen-game .c-kindtag {
+  font-size: .62em;
+  padding: .1em .4em;
+  border-radius: 999px;
+  color: #0f0a04;
+  background: linear-gradient(180deg, #ffe6a8, #c99b3f);
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+#screen-game .card.trap .c-kindtag { background: linear-gradient(180deg, #f7b3ff, #a45ac2); }
+
+/* the inspect card on the left wall fits its plaque whole, never clipped */
+#screen-game #panel-card { align-items: center; justify-content: center; }
+#screen-game #panel-card .card {
+  width: auto; height: 100%; max-width: 100%;
+  aspect-ratio: 70 / 104; margin: 0 auto;
+}
+
+/* ---- layout pass for the new duel strip ---- */
+/* the bottom strip keeps its own height; the board gives up the space instead,
+   so a question sheet never squeezes the hand */
+#screen-game #bottom { flex: 0 0 auto; }
+#screen-game #hand-p1 { flex: 0 0 auto; }
+
+/* the question sheet stacks: the words on one line, the buttons under them */
+#screen-game #prompt.on {
+  flex-direction: column; align-items: stretch;
+  gap: 6px; padding: 7px 10px;
+}
+#screen-game #prompt .pr-txt { flex: 0 0 auto; }
+#screen-game #prompt .pr-btns {
+  display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px;
+}
+#screen-game #prompt .btn.small { flex: 0 0 auto; white-space: nowrap; }
+
+/* the inspect card on the left wall: width-driven like the hand, never clipped */
+#screen-game #panel-card .card {
+  width: 100%; height: auto; max-width: 100%;
+  aspect-ratio: 70 / 104; font-size: 6.4px;
+}
+
+/* the lifted card stays out of the way of the board */
+#screen-game #card-peek { width: min(44vw, 240px); }
+
+/* ---- final pass: the question sheet sits on top, the hand breathes ---- */
+#screen-game #prompt { position: relative; z-index: 45; }
+#screen-game #hand-p1 .card .c-lvl,
+#screen-game .zones .c-lvl { display: none; }
+#screen-game #hand-p1 .card .c-stats { gap: .18em; }
+#screen-game #panel-card .card .c-lvl { display: none; }
+
+/* the hand strip has a real height, so a one-card hand cannot balloon out of it */
+#screen-game #hand-p1 { height: clamp(96px, 15vh, 148px); box-sizing: border-box; }
+
+/* the numbers on a small card: four digits have to fit next to the gem */
+#screen-game #hand-p1 .card .c-atk,
+#screen-game #hand-p1 .card .c-hp,
+#screen-game .zones .c-atk,
+#screen-game .zones .c-hp {
+  font-size: .72em;
+  padding: .04em .16em .04em .12em;
+  gap: .1em;
+}
+#screen-game #hand-p1 .card .st-ico,
+#screen-game .zones .st-ico,
+#screen-game #panel-card .card .st-ico { width: .9em; height: .9em; }
+#screen-game #hand-p1 .card .c-cost,
+#screen-game .zones .c-cost { width: 1.35em; height: 1.35em; font-size: .74em; }
+
+/* the board cells are narrow: the numbers alone, the way a printed card reads */
+#screen-game .zones .c-atk .st-ico,
+#screen-game .zones .c-hp .st-ico,
+#screen-game #panel-card .card .c-atk .st-ico,
+#screen-game #panel-card .card .c-hp .st-ico { display: none; }
+#screen-game .zones .c-atk,
+#screen-game .zones .c-hp,
+#screen-game #panel-card .card .c-atk,
+#screen-game #panel-card .card .c-hp {
+  font-size: .6em; padding: .05em .12em; gap: 0;
+}
+#screen-game .zones .c-stats,
+#screen-game #panel-card .card .c-stats { gap: .1em; padding: .05em .12em .12em; }
+#screen-game .zones .c-cost,
+#screen-game #panel-card .card .c-cost { width: 1.3em; height: 1.3em; font-size: .7em; }
+
+/* the phase chips and the next button share the row without touching */
+#screen-game #bottom .toprow { gap: 10px; }
+#screen-game #phase-bar { flex-wrap: nowrap; overflow: visible; }
+#screen-game #phase-bar .ph { padding: 2px 6px; }
+#screen-game #btn-phase { flex: 0 0 auto; margin-inline-start: 4px; }
+
+/* =====================================================================
+   THE READING CARD SITS IN THE EMPTY STONE BAND UNDER THE BOARD
+   Tapping a card used to lift one big card up the middle of the screen and
+   cover both monster rows. Now the preview is a short panel in the band
+   between the board and the phase row: the card thumbnail on the physical
+   left (where the board is empty, because the zones fill from the right) and
+   the card's own text beside it at reading size. It never covers a zone, and
+   it takes no taps at all, so the board stays fully usable underneath.
+   ===================================================================== */
+#screen-game #card-peek {
+  position: absolute;
+  bottom: 100%;
+  left: 2%;
+  right: 2%;
+  transform: none;
+  width: auto;
+  max-width: none;
+  margin: 0 0 5px;
+  z-index: 30;
+  pointer-events: none;
+}
+#screen-game #card-peek.on { display: block !important; }
+
+#screen-game #card-peek .peek-inner {
+  display: flex;
+  flex-direction: row-reverse;      /* the card lands on the physical left */
+  align-items: stretch;
+  gap: 10px;
+  max-height: min(24vh, 186px);
+  padding: 7px 9px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(28, 21, 12, .97) 0%, rgba(12, 9, 6, .98) 100%);
+  border: 1px solid rgba(226, 186, 108, .45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 224, 160, .12);
+  overflow: hidden;
+}
+
+#screen-game #card-peek .peek-card {
+  flex: 0 0 auto;
+  width: clamp(76px, 22vw, 104px);
+  display: flex;
+  align-items: center;
+}
+#screen-game #card-peek .peek-card .card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 70 / 104;
+  font-size: 7px;                   /* the thumbnail carries art, name, numbers */
+}
+#screen-game #card-peek .peek-card .card .c-text { display: none; }
+
+#screen-game #card-peek .peek-side {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: start;
+}
+#screen-game #card-peek .peek-name {
+  font: 800 clamp(12px, 3.6vw, 16px)/1.25 "Noto Kufi Arabic", system-ui, sans-serif;
+  color: #f4dfa9;
+}
+#screen-game #card-peek .peek-meta {
+  font: 600 clamp(9px, 2.6vw, 11px)/1.2 "Noto Kufi Arabic", system-ui, sans-serif;
+  color: #b8a687;
+}
+#screen-game #card-peek .peek-text {
+  font: 500 clamp(11px, 3.3vw, 13.5px)/1.45 "Noto Kufi Arabic", system-ui, sans-serif;
+  color: #f0e7d4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+#screen-game #card-peek .peek-hint {
+  margin-top: auto;
+  font: 700 clamp(9px, 2.7vw, 11.5px)/1.25 "Noto Kufi Arabic", system-ui, sans-serif;
+  color: #ffd98a;
+  padding: 0;
+}
+
+/* on a very short screen the band is thin: the panel keeps its height but the
+   thumbnail shrinks with it instead of pushing the text out */
+@media (max-height: 700px) {
+  #screen-game #card-peek .peek-inner { max-height: min(22vh, 150px); gap: 8px; }
+  #screen-game #card-peek .peek-card { width: 74px; }
+  #screen-game #card-peek .peek-text { -webkit-line-clamp: 3; }
+}
+
+/* the hint inside the reading panel is a plain gold line, not a pill, and the
+   log button moves up so the panel's top edge never touches it */
+#screen-game #card-peek .peek-hint {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  color: #ffd98a;
+  padding: 0;
+}
+#screen-game #btn-log { top: 68.4%; }
+
+/* =====================================================================
+   THE SWORD — you drag it from your monster onto the one it should hit.
+   The card under the finger is the source, the card under the blade is the
+   target, and the drop is the attack.
+   ===================================================================== */
+.minion.can-attack { touch-action: none; }
+.atk-sword {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 70;
+  pointer-events: none; opacity: 0; transition: opacity .16s ease;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+/* the comet the blade leaves behind: transform + opacity only, so the
+   compositor carries it and the main thread stays free */
+.atk-sword-trail {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 69;
+  pointer-events: none; opacity: 0;
+  will-change: transform, opacity;
+  filter: blur(6px) saturate(1.25);
+  backface-visibility: hidden;
+  transition: opacity .18s ease-out;
+}
+.atk-sword-trail svg { position: absolute; left: -38px; top: -65px; }
+.atk-sword.on { opacity: 1; }
+.atk-sword { transition: opacity .16s ease; }
+.atk-sword svg {
+  position: absolute; left: -38px; top: -65px;
+  filter: drop-shadow(0 7px 11px rgba(0, 0, 0, .72)) drop-shadow(0 0 9px rgba(255, 214, 140, .45));
+}
+.aim-hint {
+  position: absolute; left: 50%; top: 11.5%; z-index: 45; pointer-events: none;
+  padding: 5px 13px; border-radius: 999px; white-space: nowrap;
+  font-size: 11.5px; font-weight: 700; color: #1d1608;
+  background: linear-gradient(180deg, #ffe6ad, #cf8f22);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .55);
+  opacity: 0; transform: translateX(-50%) translateY(-6px);
+  transition: opacity .14s ease, transform .14s ease;
+}
+.aim-hint.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.minion.drag-source { box-shadow: 0 0 0 2px var(--gold2), 0 0 22px rgba(255, 214, 140, .6); }
+.minion.drag-target, .avatar.drag-target, .plaque.drag-target {
+  box-shadow: 0 0 0 3px #ff8a4d, 0 0 28px rgba(255, 120, 50, .85) !important;
+  animation: dragPulse 520ms ease-in-out infinite;
+}
+@keyframes dragPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+/* the nudge it gives the moment the blade passes over it */
+.minion.drag-target { animation: dragPulse 520ms ease-in-out infinite, dragNudge 170ms ease-out; }
+@keyframes dragNudge {
+  0%   { transform: translateX(0); }
+  30%  { transform: translateX(-3px); }
+  65%  { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+/* the strike itself: a burst on the card that takes it, and sparks flying */
+.fx-slash {
+  position: fixed; z-index: 58; pointer-events: none; transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgba(255, 248, 222, .95), rgba(255, 190, 90, .6) 38%, rgba(255, 140, 40, 0) 70%);
+  clip-path: polygon(50% 0%, 58% 44%, 100% 50%, 58% 56%, 50% 100%, 42% 56%, 0% 50%, 42% 44%);
+  animation: fxSlash 240ms cubic-bezier(.25, .6, .3, 1) forwards;
+  filter: blur(.2px);
+}
+@keyframes fxSlash {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.42) rotate(0deg); }
+  26%  { opacity: .92; transform: translate(-50%, -50%) scale(.98) rotate(10deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.26) rotate(26deg); filter: blur(2px); }
+}
+.fx-spark {
+  position: fixed; z-index: 59; width: 7px; height: 7px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff8dd, rgba(255, 176, 66, .92) 58%, rgba(255, 120, 30, 0));
+  animation: fxSpark 260ms ease-out forwards;
+}
+@keyframes fxSpark {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sx, 20px)), calc(-50% + var(--sy, 20px))) scale(.25); }
+}
+
+/* a card that leaves the board keeps its face for a beat, then breaks up */
+.fx-ghost > .minion {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; transform: none;
+}
+.fx-ghost.fx-shatter { animation: fxShatter 320ms cubic-bezier(.4, 0, .3, 1) forwards; }
+@keyframes fxShatter {
+  0%   { opacity: 1; transform: none; filter: none; animation-timing-function: cubic-bezier(.3, .5, .4, 1); }
+  22%  { opacity: 1; transform: scale(1.04); filter: brightness(1.45) blur(.3px); animation-timing-function: cubic-bezier(.35, 0, .35, 1); }
+  100% { opacity: 0; transform: scale(.62) translateY(14px); filter: brightness(1.9) blur(3px); }
+}
+
+/* ==========================================================================
+   ARENA THEMES — same board, same zones, different floor
+   ========================================================================== */
+#screen-game #btn-arena {
+  position: absolute; left: 3%; top: 71.8%; z-index: 4;
+  font: 800 clamp(8px, 2cqw, 12px)/1 "Noto Kufi Arabic", system-ui;
+  color: #1e1405; padding: 5px 12px; border-radius: 999px; border: none;
+  background: linear-gradient(180deg, #ffe1a0, #cfa64a);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .65);
+}
+
+/* ---- space: hull plating, energy lines, cold light ---- */
+html[data-arena="space"] body::before {
+  background:
+    radial-gradient(120% 50% at 50% -8%, rgba(60, 140, 200, .20), transparent 60%),
+    radial-gradient(120% 46% at 50% 108%, rgba(40, 90, 160, .16), transparent 62%),
+    linear-gradient(180deg, #05070f 0%, #070c18 45%, #04060c 100%);
+}
+html[data-arena="space"] #screen-game .field { background: #04060c; }
+html[data-arena="space"] #screen-game .hud .plaque {
+  background: linear-gradient(180deg, rgba(14, 24, 36, .94), rgba(6, 10, 16, .96));
+  border-color: rgba(110, 220, 250, .42);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .7), inset 0 0 12px rgba(90, 210, 250, .10);
+}
+html[data-arena="space"] #screen-game .hud .hp { color: #a9ecff; }
+html[data-arena="space"] #screen-game .hud .lbl { color: #8fb0c4; }
+html[data-arena="space"] #screen-game .hud .dot-sep { background: rgba(110, 220, 250, .28); }
+html[data-arena="space"] #screen-game #btn-log,
+html[data-arena="space"] #screen-game #btn-arena {
+  background: linear-gradient(180deg, #c4f3ff, #43a8c9); color: #052029;
+}
+html[data-arena="space"] #screen-game #turn-pill {
+  background: linear-gradient(180deg, #c4f3ff, #43a8c9); color: #052029;
+}
+html[data-arena="space"] #screen-game #bottom { background: none; border-top: 0; }
+html[data-arena="space"] .slot .zone-svg { opacity: 0; }
+
+/* ---- city: dark blue marble, glowing grid, brass and orange gems ---- */
+html[data-arena="crystal"] body::before {
+  background:
+    radial-gradient(120% 50% at 50% -8%, rgba(90, 150, 235, .20), transparent 60%),
+    radial-gradient(120% 46% at 50% 108%, rgba(255, 150, 60, .14), transparent 62%),
+    linear-gradient(180deg, #070c17 0%, #0b1424 45%, #050810 100%);
+}
+html[data-arena="crystal"] #screen-game .field { background: #050810; }
+html[data-arena="crystal"] #screen-game .hud .plaque {
+  background: linear-gradient(180deg, rgba(18, 28, 46, .95), rgba(7, 11, 20, .97));
+  border-color: rgba(196, 152, 84, .52);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .72), inset 0 0 12px rgba(255, 176, 84, .10);
+}
+html[data-arena="crystal"] #screen-game .hud .hp { color: #dbeaff; }
+html[data-arena="crystal"] #screen-game .hud .lbl { color: #9db2cc; }
+html[data-arena="crystal"] #screen-game .hud .dot-sep { background: rgba(196, 152, 84, .40); }
+html[data-arena="crystal"] #screen-game #btn-log,
+html[data-arena="crystal"] #screen-game #btn-arena {
+  background: linear-gradient(180deg, #ffe3b4, #c08a3e); color: #1c1206;
+}
+html[data-arena="crystal"] #screen-game #turn-pill {
+  background: linear-gradient(180deg, #dcecff, #7fa6d8); color: #08131f;
+}
+html[data-arena="crystal"] #screen-game #bottom { background: none; border-top: 0; }
+html[data-arena="crystal"] .slot .zone-svg { opacity: 0; }
+
+/* the subtitle under the game's name */
+.logo-wrap { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.logo-sub {
+  font: 800 15px/1.4 "Noto Kufi Arabic", system-ui;
+  color: #ffe3a6; letter-spacing: 0; opacity: .95;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+}
+
+/* ==========================================================================
+   LAYOUT v8 — the board owns the screen.
+   The artwork is stretched to the full height (so the stone floor becomes the
+   hand's shelf instead of dead space), the zones stay on their measured rects,
+   the cards stand up with a tilt, and each side's LP sits in its own corner.
+   ========================================================================== */
+#screen-game #board-wrap { position: absolute; inset: 0; }
+#screen-game .field { width: 100%; height: 100%; }
+#screen-game .field-inner { width: 100%; height: 100%; aspect-ratio: auto; }
+#screen-game .field-img { object-fit: fill; }
+
+#screen-game #bottom {
+  position: absolute; inset: 0; padding: 0; margin: 0;
+  display: block; background: none; border: 0; box-shadow: none;
+  pointer-events: none; z-index: 20;
+}
+#screen-game #bottom > * { pointer-events: auto; }
+
+#screen-game #medal {
+  left: 50% !important; top: 0.6% !important; width: auto !important; height: auto !important;
+  transform: translateX(-50%); pointer-events: none; display: block;
+}
+#screen-game #medal .turn-badge {
+  position: static; transform: none; flex-direction: row; align-items: center; gap: 7px;
+}
+#screen-game #turn-pill { font-size: clamp(9px, 2.6cqw, 14px); padding: 3px 11px; }
+#screen-game .turn-num { color: #ffe9c0; text-shadow: 0 1px 3px #000; font-size: clamp(8px, 2.4cqw, 13px); }
+
+#screen-game .toprow {
+  position: absolute; left: 50%; top: 5.4%; transform: translateX(-50%);
+  width: auto; max-width: 60%; display: flex; align-items: center; gap: 6px;
+  padding: 0; background: none; border: 0; box-shadow: none;
+}
+#screen-game #phase-bar .ph { display: none; }
+#screen-game #phase-bar .ph.on {
+  display: inline-flex; align-items: center;
+  font: 800 clamp(8px, 2.5cqw, 13px)/1 "Noto Kufi Arabic", system-ui;
+  color: #ffe6b0; padding: 3px 10px; border-radius: 999px;
+  background: rgba(12, 9, 6, .72); border: 1px solid rgba(255, 222, 150, .40);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+}
+#screen-game #phase-bar { display: flex; gap: 4px; background: none; box-shadow: none; padding: 0; border: 0; }
+#screen-game #btn-phase {
+  font: 800 clamp(8px, 2.3cqw, 12px)/1 "Noto Kufi Arabic", system-ui;
+  padding: 4px 11px; border-radius: 999px; margin: 0;
+}
+
+#screen-game #hud-p2 {
+  left: 1.4%; right: auto; top: 0.5%; bottom: auto;
+  max-width: 46%; align-items: flex-start;
+}
+#screen-game #hud-p1 {
+  left: 1.6%; right: 1.6%; bottom: 0.6%; top: auto;
+  align-items: flex-end; justify-content: space-between;
+}
+#screen-game .hud .plaque {
+  background: rgba(8, 7, 6, .74); border: 1px solid rgba(255, 222, 150, .34);
+  border-radius: 12px; padding: 3px 9px;
+}
+#screen-game .hud .hp { font-size: clamp(19px, 6.6cqw, 30px); line-height: 1; }
+#screen-game .hud .lbl { font-size: clamp(7px, 2.1cqw, 11px); }
+#screen-game #hud-p1 .avatar, #screen-game #hud-p2 .avatar {
+  width: clamp(38px, 12cqw, 56px); height: clamp(38px, 12cqw, 56px);
+  border: 2px solid rgba(255, 222, 150, .55); box-shadow: 0 3px 12px rgba(0, 0, 0, .65);
+  background: rgba(6, 5, 4, .8);
+}
+#screen-game #hud-p2 .plaque { flex-wrap: wrap; row-gap: 1px; }
+#screen-game #lp-p1 { flex-wrap: nowrap; }
+
+#screen-game #hand-p1 {
+  position: absolute; left: 0; right: 0; bottom: 5.6%; top: auto;
+  height: 24%; padding: 0; display: flex; align-items: flex-end; justify-content: center;
+  pointer-events: none;
+}
+#screen-game #hand-p1 .card {
+  width: clamp(76px, 23cqw, 150px); margin: 0 -13px; pointer-events: auto;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .6);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+#screen-game #hand-p1 .card:nth-child(1) { transform: rotate(-7deg) translateY(7px); }
+#screen-game #hand-p1 .card:nth-child(2) { transform: rotate(-4deg) translateY(2px); }
+#screen-game #hand-p1 .card:nth-child(3) { transform: rotate(-1.5deg); }
+#screen-game #hand-p1 .card:nth-child(4) { transform: rotate(1.5deg); }
+#screen-game #hand-p1 .card:nth-child(5) { transform: rotate(4deg) translateY(2px); }
+#screen-game #hand-p1 .card:nth-child(6) { transform: rotate(7deg) translateY(7px); }
+#screen-game #hand-p1 .card:nth-child(n+7) { transform: rotate(9deg) translateY(10px); }
+#screen-game #hand-p1 .card.sel { transform: translateY(-16px) scale(1.06); z-index: 5; }
+
+#screen-game .minion {
+  position: relative;
+  transform: perspective(760px) rotateX(11deg) scale(1.06);
+  transform-origin: 50% 92%;
+  box-shadow: 0 12px 20px rgba(0, 0, 0, .55);
+  border-radius: 7px;
+}
+#screen-game .minion.fx-lunge { box-shadow: 0 18px 26px rgba(0, 0, 0, .5); }
+#screen-game #readout-layer { position: absolute; inset: 0; pointer-events: none; z-index: 36; }
+#screen-game .mon-stats {
+  position: absolute; transform: translate(-50%, -100%);
+  display: flex; align-items: center; gap: 0; white-space: nowrap; pointer-events: none;
+  padding: 1px 4px; border-radius: 6px;
+  background: rgba(6, 5, 4, .88); border: 1px solid rgba(255, 214, 140, .62);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .65);
+  /* the same left-to-right order and colours as the card face */
+  direction: ltr;
+  font: 900 clamp(9px, 2.6cqw, 12px)/1 "Noto Kufi Arabic", system-ui;
+}
+#screen-game .mon-stats span {
+  display: inline-flex; align-items: center; gap: 2px;
+  text-shadow: 0 1px 2px #000;
+}
+#screen-game .mon-stats span.a { color: #ffdca8; }
+#screen-game .mon-stats span.d { color: #ffb3a8; }
+#screen-game .mon-stats span.sep {
+  width: 1px; height: .95em; margin: 0 3px; background: rgba(255, 214, 140, .38);
+}
+#screen-game .mon-stats svg { width: .72em; height: .72em; }
+
+/* --- v8 corrections: corners really in the corners, cards really big --- */
+#screen-game #hud-p1 {
+  position: absolute; left: 2%; right: 2%; bottom: 0.8%; top: auto;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+#screen-game #hud-p2 {
+  position: absolute; left: 1.4%; top: 0.4%; right: auto; bottom: auto;
+  max-width: 34%; display: flex; align-items: flex-start;
+}
+#screen-game #hud-p2 .plaque { padding: 2px 7px; }
+#screen-game .hud .lbl { font-size: clamp(6px, 1.9cqw, 10px); }
+#screen-game #hud-p2 .plaque { flex-wrap: wrap; row-gap: 0; }
+#screen-game #medal { top: 0.35% !important; }
+#screen-game .toprow { top: 4.6%; }
+/* a played card lives inside its own zone: the cell is the box. No scale, no
+   tilt, no overflow: width, height and radius are the cell's, and the card's
+   own flex layout fills whatever shape the cell has. */
+#screen-game .zones > .minion,
+#screen-game .zones > .setcard {
+  --cs: 1;
+  transform: none;
+  box-sizing: border-box;
+  width: 100%; height: 100%;
+  max-width: 100%; max-height: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  margin: 0;
+}
+#screen-game #hand-p1 .card { width: clamp(62px, 18.5cqw, 120px); margin: 0 -14px; }
+#screen-game #hand-p1 { bottom: 6.4%; height: 22%; }
+
+/* ---- space: the nebula is busy, so the panel glass and the zone lines carry the contrast ---- */
+html[data-arena="space"] #screen-game #panel-name,
+html[data-arena="space"] #screen-game #panel-desc {
+  background: linear-gradient(180deg, rgba(8, 14, 30, .82), rgba(4, 8, 20, .88));
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(130, 190, 255, .30), 0 3px 12px rgba(0, 0, 0, .6);
+  color: #e8f4ff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
+html[data-arena="space"] #screen-game #panel-desc .insp-el,
+html[data-arena="space"] #screen-game #panel-desc .insp-kind { color: #bcdcff; }
+html[data-arena="space"] .slot .zone-svg { opacity: .60; color: rgba(255, 255, 255, .95); }
+html[data-arena="space"] #screen-game .slot {
+  background: radial-gradient(120% 100% at 50% 0%, rgba(30, 44, 78, .34), rgba(8, 12, 24, .40));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), inset 0 0 18px rgba(200, 220, 255, .14);
+  border-radius: 7px;
+}
+
+/* =====================================================================
+   LAYOUT v8 — the play screen as one column: a slim enemy bar, the board
+   filling the middle, the hand, a slim player bar, then one button bar.
+
+   The left card-display panel is gone. The board is no longer the whole
+   artwork: it is a window cut out of it (tools/gen-board-window.py), so the
+   gold 5x4 grid spans the screen and every card on the field is about 1.6x
+   the size it was. .field is that window; .field-inner is the full artwork
+   in its own 720x1280 units, shifted so the window sits on the grid. Every
+   percentage inside .field-inner (zones, medallion, turn badge) still means
+   what it meant before, and .field-inner is the size container, so every
+   cqw/cqh size scales with the board.
+
+   Tapping any card opens it full screen (#zoom) instead of the old panel.
+   ===================================================================== */
+
+/* --- the screen itself: one column, nothing scrolls --- */
+#screen-game.active, #screen-game.on {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  height: 100dvh; padding: 0; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 40%, #1a1209 0%, #0d0906 60%, #070504 100%);
+}
+
+/* --- the two life bars --- */
+#screen-game .lifebar {
+  position: relative; z-index: 25; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 9px;
+  background: linear-gradient(180deg, #1a120a 0%, #0b0806 100%);
+  font: 800 10px/1 "Noto Kufi Arabic", system-ui; color: #f2e3c4;
+}
+#screen-game #bar-p2 { border-bottom: 1px solid rgba(226, 186, 108, .20); box-shadow: 0 6px 14px rgba(0, 0, 0, .55); }
+#screen-game #bar-p1 { border-top: 1px solid rgba(226, 186, 108, .20); box-shadow: 0 -6px 14px rgba(0, 0, 0, .55); }
+#screen-game .lb-face {
+  --portrait-size: clamp(56px, 15.5vw, 68px);
+  flex: none; width: var(--portrait-size); height: var(--portrait-size);
+  border-radius: 15px; overflow: hidden;
+  box-shadow: 0 0 0 1.5px rgba(226, 186, 108, .55), 0 2px 6px rgba(0, 0, 0, .7);
+  background: #120d08;
+}
+#screen-game .lb-face svg { width: 100%; height: 100%; display: block; }
+#screen-game .lb-id { flex: none; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#screen-game .lb-name { font-size: 11px; color: #ffe9bf; white-space: nowrap; }
+#screen-game .lb-diff { font-size: 8px; font-weight: 700; color: #9c8f79; }
+#screen-game .lb-track {
+  position: relative; flex: 1 1 auto; height: 17px; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(180deg, #2b1e13, #100b07);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .9), 0 0 0 1px rgba(226, 186, 108, .40);
+  display: flex; align-items: center; justify-content: center;
+}
+#screen-game .lb-fill {
+  position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 100%;
+  background: linear-gradient(180deg, #ffe3a4, #d69a2e 60%, #a86c14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  transition: width .38s cubic-bezier(.4, 0, .2, 1);
+}
+#screen-game #bar-p2 .lb-fill { background: linear-gradient(180deg, #ffb98d, #d9612a 60%, #96380f); }
+#screen-game .lb-num {
+  position: relative; z-index: 2; font: 900 11.5px/1 "Noto Kufi Arabic", system-ui;
+  /* the number is centred on the track, not on the fill, so it has to stay
+     readable where the bar is empty too: light digits with a dark edge */
+  color: #fff6e2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .8);
+  font-variant-numeric: tabular-nums;
+}
+#screen-game #bar-p2 .lb-num { color: #fff1e6; }
+#screen-game .lb-meta { flex: none; display: flex; align-items: center; gap: 6px; }
+#screen-game .lb-chip { font-size: 9px; font-weight: 700; color: #9c8f79; white-space: nowrap; }
+#screen-game .lb-chip b { color: #ffe0a6; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+#screen-game #lp-p2.targetable, #screen-game #lp-p2.drag-target { box-shadow: 0 0 0 2px #ff7a4d, 0 0 16px rgba(255, 110, 60, .65); }
+
+/* Give the portrait a full-sized tap area without clipping it at the screen edge. */
+#screen-game #hero-p2.targetable {
+  --portrait-size: clamp(82px, 23vw, 96px); cursor: pointer;
+  box-shadow: 0 0 0 2px #ff9a60, 0 0 16px rgba(255,110,60,.7);
+}
+#screen-game #direct-badge {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  font: 800 9px/1 "Noto Kufi Arabic", system-ui; color: #1a0d05;
+  background: linear-gradient(180deg, #ffc98d, #ff8a45); border-radius: 999px;
+  padding: 3px 8px; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+}
+
+/* --- the board window --- */
+#screen-game #board-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #0a0705;
+}
+#screen-game .field {
+  position: relative; flex: 0 0 auto;
+  width: 100%; height: 100%; aspect-ratio: auto;
+  margin: 0; overflow: hidden; background: #0a0705;
+  container-type: normal;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .8);
+}
+/* the artwork is the field itself; .field-inner stays the art coordinate box
+   the zone percentages live in. 144% x 186% puts the zone grid at 8%..92% of
+   the board on both axes, so the frame has room and the cards keep their size. */
+#screen-game .field-inner {
+  position: absolute; left: -36.2%; top: -38.35%;
+  width: 144%; height: 186%;
+  container-type: size;
+}
+#screen-game .field-img {
+  position: absolute; left: 25.139%; top: 20.618%; right: auto; bottom: auto;
+  width: 69.444%; height: 53.763%; object-fit: fill;
+}
+
+/* --- the hand --- */
+#screen-game #hand-p1 {
+  position: relative; z-index: 15; flex: 0 0 auto;
+  top: auto; bottom: auto; left: auto; right: auto;
+  height: clamp(116px, 16.8dvh, 160px);
+  padding: 4px 2% 8px; box-sizing: border-box;
+  display: flex; align-items: flex-end; justify-content: center; overflow: visible;
+  background: linear-gradient(180deg, #0d0906 0%, #0a0705 55%, #080605 100%);
+  box-shadow: inset 0 7px 14px rgba(0, 0, 0, .65);
+}
+#screen-game #hand-p1:empty { box-shadow: none; }
+
+/* --- one bar of controls --- */
+#screen-game #controls {
+  position: relative; z-index: 30; flex: 0 0 auto;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 3px 10px calc(5px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #171009 0%, #0a0806 100%);
+  border-top: 1px solid rgba(226, 186, 108, .22);
+}
+#screen-game #phase-bar {
+  display: flex; gap: 2px; padding: 2px; border-radius: 11px;
+  background: rgba(0, 0, 0, .55); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .9);
+  flex-wrap: nowrap; overflow: hidden;
+}
+#screen-game #phase-bar .ph {
+  flex: 1 1 0; min-width: 0; text-align: center;
+  font: 700 9.5px/1 "Noto Kufi Arabic", system-ui; color: #857a68;
+  padding: 4px 1px; border-radius: 9px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#screen-game #phase-bar .ph.on {
+  background: linear-gradient(180deg, #ffe6ad, #cf8f22); color: #1d1608; font-weight: 900;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+#screen-game #phase-bar .ph.foe.on { background: linear-gradient(180deg, #ffc9a0, #c9764a); }
+#screen-game .ctl-row { display: flex; gap: 6px; }
+#screen-game .ctl {
+  flex: 1 1 0; min-width: 0; height: 38px; box-sizing: border-box;
+  border-radius: 14px; border: 1px solid rgba(255, 226, 160, .50);
+  background: linear-gradient(180deg, #2c2116 0%, #150f0a 100%);
+  color: #f0dcb4; font: 800 12.5px/1 "Noto Kufi Arabic", system-ui;
+  padding: 0 4px; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .07);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity .16s ease, filter .16s ease, transform .08s ease;
+}
+#screen-game .ctl:active { transform: translateY(1px); }
+#screen-game .ctl.primary {
+  background: linear-gradient(180deg, #ffe1a0 0%, #cfa64a 100%);
+  color: #1e1405; border-color: rgba(255, 240, 200, .85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+#screen-game .ctl:disabled { opacity: .34; filter: saturate(.45); cursor: default; }
+#screen-game .ctl.wait { background: linear-gradient(180deg, #3b3227 0%, #241d16 100%); color: #9a8d78; }
+
+/* --- the question strip lives in the same bar --- */
+#screen-game #prompt { display: none; position: relative; }
+#screen-game #prompt.on {
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 9px 11px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(52, 31, 14, .96), rgba(22, 13, 7, .98));
+  border: 1px solid rgba(226, 186, 108, .48);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .6);
+}
+#screen-game #prompt .pr-txt {
+  font: 700 12px/1.4 "Noto Kufi Arabic", system-ui; color: #f2dfba; text-align: center;
+}
+#screen-game #prompt .pr-txt b { color: #ffd489; }
+#screen-game #prompt .pr-btns { display: flex; gap: 8px; }
+#screen-game #prompt .pr-btns .ctl { height: 40px; font-size: 12px; }
+
+/* --- a card, full screen --- */
+#screen-game #zoom {
+  position: fixed; inset: 0; z-index: 300; display: none;
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  /* the board stays live under the enlarged card: tapping the target of an
+     attack has to reach the card, not this layer */
+  pointer-events: none;
+}
+#screen-game #zoom .zoom-sheet, #screen-game #zoom .zoom-x { pointer-events: auto; }
+#screen-game #zoom.on { display: block; }
+/* a card opened full screen carries its own copy of the prompt: the words in
+   #zoom-hint and the same buttons in #zoom-acts. Leaving the prompt row behind
+   it doubled both, so two cancel buttons stacked at the bottom. It steps aside. */
+#screen-game.zoomed #prompt { display: none !important; }
+/* the enlarged card keeps the spot of the card that was tapped: the sheet is
+   placed on that rect by placeZoom() and grows out of it */
+#screen-game .zoom-sheet {
+  --zw: 260px;
+  position: fixed; left: 0; top: 0; display: flex; flex-direction: column;
+  align-items: center; gap: 7px; padding: 0; max-height: none;
+  animation: zoomGrow .17s cubic-bezier(.2, .9, .3, 1.06) both;
+}
+@keyframes zoomGrow {
+  from { transform: scale(var(--z0, .6)); opacity: .45; }
+  to { transform: scale(1); opacity: 1; }
+}
+#screen-game .zoom-x {
+  position: absolute; top: -2px; inset-inline-end: -2px; z-index: 3;
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 226, 160, .5);
+  background: rgba(20, 13, 8, .9); color: #ffd489; font: 700 19px/1 system-ui;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+}
+#screen-game .zoom-card { display: flex; justify-content: center; animation: zoomCard .2s cubic-bezier(.2, .9, .3, 1.1) both; }
+@keyframes zoomCard { from { transform: scale(.86); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+#screen-game .zoom-card .card {
+  width: var(--zw); height: calc(var(--zw) * 104 / 70);
+  font-size: calc(var(--zw) * 0.072);
+  border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, .85), 0 0 0 2px rgba(226, 186, 108, .55), 0 0 30px rgba(255, 190, 90, .18);
+}
+#screen-game .zoom-card .card .c-text {
+  display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible;
+  font-size: .58em; line-height: 1.3; padding: .3em .5em .35em; text-align: center;
+}
+#screen-game .zoom-card .card .c-name { font-size: 1em; line-height: 1.15; }
+#screen-game .zoom-card .card .c-stats { font-size: 1.05em; }
+#screen-game .zoom-name {
+  font: 900 15px/1.2 "Noto Kufi Arabic", system-ui; color: #ffe9bf; text-align: center;
+  text-shadow: 0 2px 8px #000; max-width: 88vw;
+}
+#screen-game .zoom-acts {
+  display: flex; gap: 8px; width: auto; max-width: 86vw;
+  /* same ground as the hint: the row sits under the card, over the life bar */
+  background: rgba(8, 6, 14, .84); border: 1px solid rgba(226, 186, 108, .32);
+  border-radius: 999px; padding: 5px 8px;
+}
+/* the buttons take their own width: an equal share of a narrow row clipped
+   labels down to "فعّ..." on the activation prompt */
+#screen-game .zoom-acts .ctl { height: 40px; flex: 0 0 auto; }
+#screen-game .zoom-acts { flex-wrap: wrap; justify-content: center; }
+#screen-game .zoom-acts:empty { display: none; }
+
+/* the panel and the peek are gone; the zoom replaced both */
+#screen-game #panel-card, #screen-game #panel-name, #screen-game #panel-desc,
+#screen-game #card-peek, #screen-game #hud-p1, #screen-game #hud-p2, #screen-game #mana-p1 { display: none !important; }
+
+/* the ATK/DEF readouts ride above the field, inside the window */
+#screen-game #readout-layer { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+
+/* =====================================================================
+   LAYOUT v8b — the buttons and the phase strip used to be free-floating
+   pills placed by percentage. They are one bar now, so their old absolute
+   placement and their old shapes are cancelled here.
+   ===================================================================== */
+#screen-game #btn-end, #screen-game #btn-phase, #screen-game #btn-log, #screen-game #btn-arena {
+  position: static; inset: auto; width: auto; height: 44px;
+  margin: 0; padding: 0 4px; border-radius: 14px;
+  font: 800 13px/1 "Noto Kufi Arabic", system-ui;
+  color: #f0dcb4;
+  background: linear-gradient(180deg, #2c2116 0%, #150f0a 100%);
+  border: 1px solid rgba(255, 226, 160, .50);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .07);
+  flex: 1 1 0; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#screen-game #btn-end {
+  background: linear-gradient(180deg, #ffe1a0 0%, #cfa64a 100%);
+  color: #1e1405; border-color: rgba(255, 240, 200, .85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+#screen-game #btn-end:disabled, #screen-game #btn-phase:disabled { opacity: .34; filter: saturate(.45); }
+#screen-game #btn-end.wait { background: linear-gradient(180deg, #3b3227 0%, #241d16 100%); color: #9a8d78; }
+
+/* the phase strip shows every phase, with the current one lit */
+#screen-game #phase-bar { display: flex; gap: 2px; padding: 2px; background: rgba(0, 0, 0, .55); border: 0; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .9); }
+#screen-game #phase-bar .ph {
+  display: block; flex: 1 1 0; min-width: 0; text-align: center;
+  font: 700 9.5px/1 "Noto Kufi Arabic", system-ui; color: #857a68;
+  padding: 4px 1px; border-radius: 9px; background: none; border: 0; box-shadow: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#screen-game #phase-bar .ph.on {
+  display: block; background: linear-gradient(180deg, #ffe6ad, #cf8f22); color: #1d1608;
+  font-weight: 900; border: 0; padding: 4px 1px;
+}
+#screen-game #phase-bar .ph.foe.on { background: linear-gradient(180deg, #ffc9a0, #c9764a); }
+
+/* the turn badge sits at the near end of the winged-sun band */
+#screen-game #medal {
+  left: 30.694% !important; top: 45.078% !important;
+  width: 58.333% !important; height: 5.078% !important;
+  transform: none !important; display: flex !important;
+  align-items: center; justify-content: flex-start; pointer-events: none;
+}
+#screen-game #medal .turn-badge {
+  position: static; transform: none;
+  display: flex; flex-direction: row; align-items: center; gap: 6px;
+  padding: 2px 9px; border-radius: 999px; margin-inline-start: 2%;
+  background: linear-gradient(180deg, rgba(30, 20, 10, .95), rgba(10, 7, 5, .97));
+  border: 1px solid rgba(226, 186, 108, .55);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .75);
+}
+#screen-game #turn-pill { font-size: clamp(9px, 2.3cqw, 13px); padding: 2px 8px; }
+#screen-game .turn-num { font-size: clamp(8px, 2.1cqw, 12px); white-space: nowrap; }
+
+/* the numbers already sit on every card face: no floating copies above them */
+#screen-game #readout-layer { display: none !important; }
+
+/* the hand keeps its own card size, driven by --hcw from fitLayout */
+#screen-game #hand-p1 .card {
+  width: var(--hcw, 96px);
+  height: calc(var(--hcw, 96px) * 104 / 70);
+  aspect-ratio: 70 / 104;
+  margin: 0 -4px;
+  font-size: calc(var(--hcw, 96px) * 0.105);
+  transform-origin: 50% 130%;
+}
+
+/* the strip around the board takes the board's own colour, so the window
+   reads as the board filling the screen instead of a picture with margins */
+#screen-game #board-wrap { background: radial-gradient(120% 80% at 50% 45%, #1b130c 0%, #0c0805 70%); }
+html[data-arena="crystal"] #screen-game #board-wrap { background: radial-gradient(120% 80% at 50% 45%, #101a28 0%, #06090e 70%); }
+html[data-arena="space"] #screen-game #board-wrap { background: radial-gradient(120% 80% at 50% 45%, #0a1020 0%, #03050a 70%); }
+
+/* the arena themes tint their own furniture, never the shared button bar */
+html[data-arena="space"] #screen-game #btn-log, html[data-arena="space"] #screen-game #btn-arena,
+html[data-arena="crystal"] #screen-game #btn-log, html[data-arena="crystal"] #screen-game #btn-arena {
+  color: #f0dcb4;
+  background: linear-gradient(180deg, #2c2116 0%, #150f0a 100%);
+  border-color: rgba(255, 226, 160, .50);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+/* the same question the prompt strip asks, on the full-screen card */
+#screen-game .zoom-hint {
+  font: 700 12.5px/1.45 "Noto Kufi Arabic", system-ui; color: #f2dfba;
+  text-align: center; max-width: 86vw; text-shadow: 0 1px 4px #000;
+  /* the hint rides under the card, over the life bar: it needs its own ground */
+  background: rgba(8, 6, 14, .84); border: 1px solid rgba(226, 186, 108, .32);
+  border-radius: 999px; padding: 5px 13px;
+}
+#screen-game .zoom-hint:empty { display: none; }
+#screen-game .zoom-hint b { color: #ffd489; }
+
+/* =====================================================================
+   LAYOUT v8c — the phase line reads as a caption, not a second row of
+   buttons, and the full-screen card keeps its close button off the art.
+   ===================================================================== */
+#screen-game #phase-bar {
+  display: flex; gap: 0; padding: 1px 2px 5px; border-radius: 0;
+  background: none; box-shadow: none;
+  border-bottom: 1px solid rgba(226, 186, 108, .14);
+}
+#screen-game #phase-bar .ph {
+  position: relative; flex: 1 1 0; min-width: 0; text-align: center;
+  font: 700 9.5px/1 "Noto Kufi Arabic", system-ui; color: #6d6353;
+  padding: 3px 1px 4px; border-radius: 0; background: none; border: 0; box-shadow: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#screen-game #phase-bar .ph.on,
+#screen-game #phase-bar .ph.foe.on {
+  background: none; border: 0; box-shadow: none;
+  color: #ffd489; font-weight: 900;
+}
+#screen-game #phase-bar .ph.foe.on { color: #ffab77; }
+#screen-game #phase-bar .ph.on::after {
+  content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 212, 137, 0), #ffd489 25%, #ffd489 75%, rgba(255, 212, 137, 0));
+}
+#screen-game #phase-bar .ph.foe.on::after {
+  background: linear-gradient(90deg, rgba(255, 171, 119, 0), #ffab77 25%, #ffab77 75%, rgba(255, 171, 119, 0));
+}
+
+#screen-game .zoom-sheet { padding: 0; }
+#screen-game .zoom-x {
+  position: fixed; left: 8px; top: 8px; inset-inline-end: auto;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(18, 12, 7, .92); color: #ffd489;
+  font: 700 17px/1 system-ui; border: 1px solid rgba(255, 226, 160, .45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .8);
+}
+
+/* the set row keeps one line and scrolls: with ten worlds a wrapped row ate
+   a third of the collection screen */
+#screen-deck .chips.sets {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -ms-overflow-style: none;
+  padding-bottom: 3px;
+}
+#screen-deck .chips.sets::-webkit-scrollbar { display: none; }
+#screen-deck .chips.sets button { flex: 0 0 auto; white-space: nowrap; }
+
+/* --- the build stamp: a tiny inscription on the board's bottom band, so any
+   screenshot says which build is running --- */
+#screen-game #field .build-stamp {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 0.7%; z-index: 6;
+  padding: 2px 7px; border-radius: 7px; white-space: nowrap;
+  background: rgba(8, 6, 4, .38);
+  text-align: center; direction: ltr; pointer-events: none; user-select: none;
+  font: 700 8.5px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .05em;
+  color: rgba(255, 240, 205, .72); text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
