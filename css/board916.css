@@ -3262,3 +3262,39 @@ html[data-p916="on"] #screen-game #bar-p2 .lb-face #foe-face-img {
   /* a touch more room for the hand on a laptop */
   html[data-land="on"] #screen-game { --handstrip: clamp(150px, 26dvh, 262px); }
 }
+
+@media (orientation: landscape) {
+  /* deck/grave counters: bigger, clear numerals, same chip look */
+  html[data-land="on"] #screen-game .lb-chip {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.35 !important;
+    font-variant-numeric: tabular-nums !important;
+    font-family: "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  }
+  html[data-land="on"] #screen-game .lb-chip span,
+  html[data-land="on"] #screen-game #deck-p1,
+  html[data-land="on"] #screen-game #deck-p2 { font-size: 14px !important; }
+  /* letterbox: paint the band with the table's own light instead of the dark veil */
+  html[data-land="on"] #screen-game {
+    background:
+      radial-gradient(90% 45% at 50% 0%, rgba(255,178,80,.10), transparent 70%),
+      radial-gradient(80% 50% at 50% 100%, rgba(255,140,40,.06), transparent 72%),
+      linear-gradient(180deg, #171009 0%, #100a06 42%, #0a0705 100%) !important;
+  }
+}
+@media (orientation: landscape) {
+  /* the counter digits were drawn with the decorative number face, which makes
+     35 read like letters: give the digits a plain, clear face */
+  html[data-land="on"] #screen-game #deck-p1,
+  html[data-land="on"] #screen-game #deck-p2,
+  html[data-land="on"] #screen-game .lb-chip b,
+  html[data-land="on"] #screen-game .lb-chip strong,
+  html[data-land="on"] #screen-game .gy-cap b {
+    font-family: "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+}
