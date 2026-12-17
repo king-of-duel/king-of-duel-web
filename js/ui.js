@@ -2657,6 +2657,9 @@
 
   function scheduleAI() {
     if (paused) { return; }
+    /* online duel: the other side is a person on another device, so the bot
+       must never take their turn; their actions arrive over the socket */
+    if (window.DuelNet && window.DuelNet.active) { busy = false; FX.thinking(false); return; }
     if (aiTimer) { clearTimeout(aiTimer); }
     busy = true;
     FX.thinking(true);
@@ -4439,4 +4442,47 @@
   } else {
     init();
   }
+
+  /* ---------------- online duel hook ----------------
+     Additive: js/net.js drives a two-player duel through these four calls.
+     Nothing here runs unless a room is open, so single-player is untouched. */
+  window.DuelNetHook = {
+    myDeck: function () {
+      var d = savedDeck();
+      if (!d || Engine.validateDeck(d).length) { d = autoDeck(); }
+      return d;
+    },
+    startOnline: function (opts) {
+      if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+      var p1 = opts.you === 'p1' ? opts.myDeck : opts.foeDeck;
+      var p2 = opts.you === 'p1' ? opts.foeDeck : opts.myDeck;
+      state = Engine.createGame({ p1Deck: p1, p2Deck: p2, seed: opts.seed });
+      state.surrender = false;
+      selected = null;
+      tributes = [];
+      zoomOpen = false;
+      busy = false;
+      show('screen-game');
+      refreshLegal();
+      renderGame();
+      return state;
+    },
+    applyRemote: function (action) {
+      if (!state) { return null; }
+      var before = state.log.length;
+      var snap = snapOf(state);
+      var next = Engine.applyAction(state, action);
+      if (next === state) { return null; }
+      state = next;
+      /* the other player's move changes what is legal for us, so the cache the
+         input checks against has to be rebuilt before the board is drawn */
+      refreshLegal();
+      renderGame();
+      animate(before, snap);
+      return state;
+    },
+    getState: function () { return state; },
+    setState: function (s) { state = s; renderGame(); },
+    commit: commit
+  };
 })();

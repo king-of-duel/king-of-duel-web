@@ -4,7 +4,14 @@
   "private": true,
   "description": "King of Duel online rooms server (WebSocket)",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "wrangler": "^4.175.0",
+    "ws": "^8.18.0"
+  }
 }

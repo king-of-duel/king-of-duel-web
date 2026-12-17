@@ -85,6 +85,7 @@
       </div>
 
       <button class="btn primary big" id="btn-play">العب دلوقتي</button>
+      <button class="btn" id="btn-online">غرف أونلاين</button>
       <button class="btn" id="btn-deck">مجموعتي</button>
       <button class="btn" id="btn-avatar"><span id="av-btn-face"></span><span data-ar="اختر شخصيتك" data-en="Pick your character">اختر شخصيتك</span></button>
       <button class="btn ghost" id="btn-about" data-ar="إزاي بتتلعب؟" data-en="How to play">إزاي بتتلعب؟</button>
@@ -481,6 +482,8 @@
 <script src="js/avatar-picker.js"></script>
 <script src="js/arena-quads.js"></script>
 <script src="js/ui.js"></script>
+<script>window.KOD_WS = "wss://king-of-duel-rooms.kayaninstinct.workers.dev/ws";</script>
+<script src="js/net.js"></script>
   <script src="js/board916.js"></script>
   <script src="js/facefit.js"></script>
   <script src="js/foe-face-extra.js"></script>
