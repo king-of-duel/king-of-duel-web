@@ -95,8 +95,8 @@ wss.on('connection', (ws) => {
         r.started = true;
         r.seed = (Date.now() % 100000) + 1;
         const host = r.players[0], guest = r.players[1];
-        send(host.ws, { t: 'start', seed: r.seed, myDeck: host.deck, foeDeck: guest.deck, you: 'p1', foe: guest.name, room: r.id });
-        send(guest.ws, { t: 'start', seed: r.seed, myDeck: guest.deck, foeDeck: host.deck, you: 'p2', foe: host.name, room: r.id });
+        send(host.ws, { t: 'start', seed: r.seed, p1Deck: host.deck, p2Deck: guest.deck, you: 'p1', foe: guest.name, room: r.id });
+        send(guest.ws, { t: 'start', seed: r.seed, p1Deck: host.deck, p2Deck: guest.deck, you: 'p2', foe: host.name, room: r.id });
         broadcastList();
         break;
       }
@@ -124,7 +124,7 @@ wss.on('connection', (ws) => {
         const other = r.players.find(p => p.id !== me.id);
         if (!mine) { return send(ws, { t: 'error', msg: 'مش من اللاعبين' }); }
         me.room = r.id; mine.ws = ws;
-        send(ws, { t: 'start', seed: r.seed, myDeck: mine.deck, foeDeck: other ? other.deck : [], you: mine.side, foe: other ? other.name : '', room: r.id, resume: true });
+        send(ws, { t: 'start', seed: r.seed, p1Deck: r.players[0] ? r.players[0].deck : [], p2Deck: r.players[1] ? r.players[1].deck : [], you: mine.side, foe: other ? other.name : '', room: r.id, resume: true });
         send(ws, { t: 'log', actions: r.actions });
         if (other) { send(other.ws, { t: 'peer-back', msg: 'الخصم رجع' }); }
         break;

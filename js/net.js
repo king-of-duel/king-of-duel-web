@@ -127,7 +127,7 @@
     mirrored = m.you === 'p2';
     window.DuelNet.active = true;
     window.DuelNet.side = m.you;
-    var st = hook.startOnline({ seed: m.seed, myDeck: m.myDeck, foeDeck: m.foeDeck, you: m.you });
+    var st = hook.startOnline({ seed: m.seed, p1Deck: m.p1Deck, p2Deck: m.p2Deck, you: m.you });
     if (mirrored) { hook.setState(swapState(st)); }
     closePanel();
     status('');

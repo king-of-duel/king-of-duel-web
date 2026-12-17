@@ -4454,8 +4454,12 @@
     },
     startOnline: function (opts) {
       if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-      var p1 = opts.you === 'p1' ? opts.myDeck : opts.foeDeck;
-      var p2 = opts.you === 'p1' ? opts.foeDeck : opts.myDeck;
+      /* both clients build the SAME game: p1 is the host's deck and p2 the
+         guest's, in that order, whoever is looking. The shuffle draws from one
+         rng stream, so building in the other order would hand out different
+         cards; the guest only mirrors the result for display. */
+      var p1 = opts.p1Deck || [];
+      var p2 = opts.p2Deck || [];
       state = Engine.createGame({ p1Deck: p1, p2Deck: p2, seed: opts.seed });
       state.surrender = false;
       selected = null;

@@ -119,8 +119,9 @@ export class Rooms {
         r.seed = (Date.now() % 100000) + 1;
         const host = r.players[0], guest = r.players[1];
         const hw = this.wsFor(host.id), gw = this.wsFor(guest.id);
-        if (hw) this.send(hw, { t: 'start', seed: r.seed, myDeck: host.deck, foeDeck: guest.deck, you: 'p1', foe: guest.name, room: r.id });
-        if (gw) this.send(gw, { t: 'start', seed: r.seed, myDeck: guest.deck, foeDeck: host.deck, you: 'p2', foe: host.name, room: r.id });
+        /* the same two deck lists, in the same order, to both players */
+        if (hw) this.send(hw, { t: 'start', seed: r.seed, p1Deck: host.deck, p2Deck: guest.deck, you: 'p1', foe: guest.name, room: r.id });
+        if (gw) this.send(gw, { t: 'start', seed: r.seed, p1Deck: host.deck, p2Deck: guest.deck, you: 'p2', foe: host.name, room: r.id });
         this.broadcastList();
         break;
       }
@@ -149,7 +150,7 @@ export class Rooms {
         const other = r.players.find(p => p.id !== a.id);
         if (!mine) { this.send(ws, { t: 'error', msg: 'مش من اللاعبين' }); return; }
         a.room = r.id; touch();
-        this.send(ws, { t: 'start', seed: r.seed, myDeck: mine.deck, foeDeck: other ? other.deck : [], you: mine.side, foe: other ? other.name : '', room: r.id, resume: true });
+        this.send(ws, { t: 'start', seed: r.seed, p1Deck: r.players[0] ? r.players[0].deck : [], p2Deck: r.players[1] ? r.players[1].deck : [], you: mine.side, foe: other ? other.name : '', room: r.id, resume: true });
         this.send(ws, { t: 'log', actions: r.actions });
         if (other) { const w = this.wsFor(other.id); if (w) this.send(w, { t: 'peer-back', msg: 'الخصم رجع' }); }
         break;
