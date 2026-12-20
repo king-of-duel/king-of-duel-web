@@ -32,6 +32,29 @@
   function allCards() { return ORDER.slice(); }
   function other(side) { return side === 'p1' ? 'p2' : 'p1'; }
 
+  /* ---------------- new-200 program bridge (additive) ----------------
+     Cards from the 200-card expansion carry programId; their compiled
+     effect programs run through PharaohBridge (www/js/effects-bridge.js)
+     on a converted copy of this state. Without the bridge loaded, or for
+     every pre-existing card, behaviour is exactly as before. */
+  var emittingProgram = false;
+  function bridge() {
+    return (typeof globalThis !== 'undefined' && globalThis.PharaohBridge) || null;
+  }
+  function resolveProgramCard(state, side, c, target) {
+    var b = bridge();
+    if (!b || !c || !c.programId) { return false; }
+    b.resolveProgram(state, side, c, target || null, ORDER);
+    return true;
+  }
+  function emitProgram(state, eventName, side) {
+    var b = bridge();
+    if (!b || emittingProgram || state.winner) { return; }
+    emittingProgram = true;
+    try { b.emitProgram(state, eventName, { side: side }, ORDER); }
+    finally { emittingProgram = false; }
+  }
+
   /* ---------------- randomness (deterministic for tests) ---------------- */
   function nextRandom(state) {
     state.rng = (state.rng * 1664525 + 1013904223) % 4294967296;
@@ -65,7 +88,16 @@
       stunSetTurn: i.stunSetTurn || 0, stunnedThisTurn: !!i.stunnedThisTurn,
       /* a monster whose abilities were negated keeps that state across clones,
          and the scaling ATK bonus is carried so a clone never loses it */
-      silenced: !!i.silenced, scaleBoost: i.scaleBoost || 0
+      silenced: !!i.silenced, scaleBoost: i.scaleBoost || 0,
+      /* new-200 program state survives clones like every other boost */
+      counters: i.counters ? JSON.parse(JSON.stringify(i.counters)) : {},
+      restrictions: (i.restrictions || []).slice(),
+      immunities: (i.immunities || []).slice(),
+      hidden: !!i.hidden, nameOverride: i.nameOverride || null,
+      extraAttacks: i.extraAttacks || 0,
+      programAtkBoost: i.programAtkBoost || 0,
+      programDefBoost: i.programDefBoost || 0,
+      token: i.token || null
     };
   }
   function clonePlayer(p) {
@@ -122,7 +154,7 @@
   function atkOf(inst) {
     var c = cardOf(inst);
     return Math.max(0, (c.atk || 0) + (inst.atkBoost || 0) + (inst.scaleBoost || 0) +
-      (inst.auraBoost || 0) + (inst.auraAtk || 0));
+      (inst.auraBoost || 0) + (inst.auraAtk || 0) + (inst.programAtkBoost || 0));
   }
 
   /* ---------------- the nine spell and trap types ----------------
@@ -258,7 +290,8 @@
   }
   function defOf(inst) {
     var c = cardOf(inst);
-    return Math.max(0, (c.def || 0) + (inst.defBoost || 0) + (inst.auraDef || 0));
+    return Math.max(0, (c.def || 0) + (inst.defBoost || 0) + (inst.auraDef || 0) +
+      (inst.programDefBoost || 0));
   }
   function tributesNeeded(level) {
     if (level >= 7) { return 2; }
@@ -359,6 +392,7 @@
     g.faceDown = false; g.atkBoost = 0; g.defBoost = 0;
     p.grave.push(g);
     if (zone === 'monsters') { firePassive(state, side, 'death', inst); }
+    if (cardOf(inst).programId) { emitProgram(state, 'graveyard_entry', side); }
   }
 
   function damageLp(state, side, amount) {
@@ -540,6 +574,7 @@
     }
     state.phase = 'main1';
     log(state, 'المرحلة الرئيسية ١', 'phase');
+    emitProgram(state, 'turn_start', side);
   }
 
   function createGame(opts) {
@@ -781,7 +816,10 @@
       log(state, 'استدعى ' + c.name + ' (مستوى ' + (c.level || 1) + ')', 'summon', { uid: inst.uid });
       event(state, { kind: 'summon', side: side, uid: inst.uid });
       applySummonEffect(state, side, c, inst);
-      if (!state.winner) { checkTrapTrigger(state, other(side), 'summon', { summonedUid: inst.uid, side: side }); }
+      emitProgram(state, 'summon', side);
+      if (!state.winner && !checkTrapTrigger(state, other(side), 'summon', { summonedUid: inst.uid, side: side })) {
+        checkQuickTrigger(state, other(side), 'summon', { summonedUid: inst.uid, side: side });
+      }
     }
     return state;
   }
@@ -846,6 +884,7 @@
       p.spells[slot] = placed;
       log(state, 'ثبّت ' + c.name, 'activate', { uid: placed.uid, cardId: c.id });
       event(state, { kind: 'activate', side: side, cardId: c.id });
+      resolveProgramCard(state, side, c, action.target);
       return state;
     }
 
@@ -861,7 +900,9 @@
          held here until the trap window closes (declined or fired) */
       var spellCtx = { cardId: c.id, side: side, spellPlayed: played, spellTarget: action.target || null };
       if (checkTrapTrigger(state, other(side), 'spell', spellCtx)) { return state; }
+      if (checkQuickTrigger(state, other(side), 'spell', spellCtx)) { return state; }
     }
+    if (resolveProgramCard(state, side, c, action.target)) { return state; }
     resolveEffect(state, side, c, action.target, played);
     p.grave.push(played);
     return state;
@@ -1164,8 +1205,17 @@
     var e = c.effect || {};
     if (e.kind !== 'fusion') { return null; }
     var p = state.players[side];
-    var need = (e.materials || []).slice();
-    if (need.length !== 2 || !e.result) { return null; }
+    var need = Array.isArray(e.materials) ? e.materials.slice() : [];
+    var resultId = e.result;
+    if (need.length !== 2 || !resultId) {
+      /* generic fusion spell (materials {set,count:2}, result null):
+         the bridge finds a hand/field pair matching a fusion recipe */
+      var b = bridge();
+      var generic = b && b.genericFusionParts(state, side, c, cardOf);
+      if (!generic) { return null; }
+      need = generic.materials.slice();
+      resultId = generic.result;
+    }
     var found = [];
     for (var n = 0; n < need.length; n++) {
       var hit = null;
@@ -1185,14 +1235,14 @@
     for (var f = 0; f < found.length; f++) { if (found[f].from === 'field') { freed += 1; } }
     if (freeMonsterZone(p) + freed <= 0) { return null; }
     var resultFrom = null;
-    if (p.deck.indexOf(e.result) >= 0) { resultFrom = 'deck'; }
+    if (p.deck.indexOf(resultId) >= 0) { resultFrom = 'deck'; }
     else {
       for (var k = 0; k < p.hand.length; k++) {
-        if (p.hand[k] && p.hand[k].cardId === e.result) { resultFrom = 'hand'; break; }
+        if (p.hand[k] && p.hand[k].cardId === resultId) { resultFrom = 'hand'; break; }
       }
     }
     if (!resultFrom) { return null; }
-    return { parts: found, result: e.result, resultFrom: resultFrom };
+    return { parts: found, result: resultId, resultFrom: resultFrom };
   }
 
   function resolveFusion(state, side, c) {
@@ -1271,6 +1321,26 @@
     return false;
   }
 
+  /* a set quick-play spell answers on the opponent's turn (owner ruling:
+     quick-play fusion is playable then, like any quick-play). Same pending
+     window as traps; the held action resumes in doResolvePending. */
+  function checkQuickTrigger(state, side, trigger, ctx) {
+    if (!bridge()) { return false; }
+    if (state.lockActive && state.lockActive[side] && state.lockActive[side].spell) { return false; }
+    var p = state.players[side];
+    for (var i = 0; i < p.spells.length; i++) {
+      var s = p.spells[i];
+      if (!s || !s.faceDown) { continue; }
+      var c = cardOf(s);
+      if (c.type !== 'spell' || subOf(c) !== 'quick' || !c.programId) { continue; }
+      if ((c.effect || {}).kind === 'fusion' && !fusionParts(state, side, c)) { continue; }
+      state.pending = { side: side, uid: s.uid, zone: i, trigger: trigger, kind: 'quick', ctx: ctx };
+      log(state, 'فرصة لتفعيل تعويذة سريعة', 'trap');
+      return true;
+    }
+    return false;
+  }
+
   /* the spell that was waiting on a trap window finally happens, unless the
      trap that answered it was a negation */
   function finishHeldSpell(state, ctx, negated) {
@@ -1280,16 +1350,30 @@
     var c = CARDS[played.cardId] || {};
     if (negated) {
       log(state, 'التعويذة اتلغت: ' + (c.name || ''), 'trap');
-    } else {
+      state.players[side].grave.push(played);
+    } else if (!resolveProgramCard(state, side, c, ctx.spellTarget)) {
       resolveEffect(state, side, c, ctx.spellTarget, played);
+      state.players[side].grave.push(played);
     }
-    state.players[side].grave.push(played);
   }
 
   function doResolvePending(state, action) {
     var pend = state.pending;
     if (!pend) { return state; }
     state.pending = null;
+    if (pend.kind === 'quick') {
+      var qp = state.players[pend.side];
+      var qInst = qp.spells[pend.zone];
+      if (action.activate && qInst) {
+        var qc = cardOf(qInst);
+        log(state, 'فعّل التعويذة السريعة: ' + qc.name, 'activate');
+        event(state, { kind: 'activate', side: pend.side, cardId: qc.id });
+        resolveProgramCard(state, pend.side, qc, null);
+      }
+      finishHeldSpell(state, pend.ctx, false);
+      if (pend.ctx && pend.ctx.type === 'attack') { resolveAttack(state, pend.ctx); }
+      return state;
+    }
     var p = state.players[pend.side];
     var trapInst = p.spells[pend.zone];
     if (!action.activate || !trapInst) {
@@ -1385,6 +1469,9 @@
     if ((al.inst.attackCount || 0) >= allowed) { return state; }
     var ctx = { type: 'attack', attacker: action.attacker, target: action.target || null, side: side };
     if (checkTrapTrigger(state, other(side), 'attack', ctx)) { return state; }
+    if (checkQuickTrigger(state, other(side), 'attack', ctx)) { return state; }
+    emitProgram(state, 'attack_declare', side);
+    if (!findInst(state, action.attacker)) { return state; }
     resolveAttack(state, ctx);
     return state;
   }
@@ -1560,6 +1647,7 @@
     });
     state.phase = 'end';
     log(state, 'نهاية الدور', 'phase');
+    emitProgram(state, 'end_phase', state.active);
     if (!state.winner) { beginTurn(state, other(state.active)); }
     return state;
   }
